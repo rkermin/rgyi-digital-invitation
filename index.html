@@ -20,7 +20,7 @@
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Firebase Compat SDK v10 -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -2425,15 +2425,27 @@
         lucide.createIcons();
       }
 
+      function isMasterUser() {
+        return !!(currentUser && currentUser.role === "master" && String(currentUser.username || "").toLowerCase() === "rgyi");
+      }
+
       function switchStudioTab(tabName) {
+        // Strict Owner-only guard: Reseller accounts can NEVER access Master Admin
+        if (tabName === "master" && !isMasterUser()) {
+          tabName = "editor";
+        }
         document.querySelectorAll(".studio-panel").forEach(p => p.classList.add("hidden"));
         const panel = document.getElementById("studio-panel-" + tabName);
         if (panel) panel.classList.remove("hidden");
 
         document.querySelectorAll(".studio-tab-btn").forEach(btn => {
-          const active = btn.getAttribute("data-studio-tab") === tabName;
+          const tabId = btn.getAttribute("data-studio-tab");
+          const isMasterBtn = tabId === "master";
+          const active = tabId === tabName;
+          const hiddenClass = (isMasterBtn && !isMasterUser()) ? " hidden" : "";
           btn.className = "studio-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition " +
-            (active ? "gold-gradient text-slate-950 shadow-md" : "bg-slate-800/80 text-slate-300 hover:bg-slate-800");
+            (active ? "gold-gradient text-slate-950 shadow-md" : "bg-slate-800/80 text-slate-300 hover:bg-slate-800") +
+            hiddenClass;
         });
 
         if (tabName === "designs") {
@@ -2441,10 +2453,10 @@
           renderDesignsCatalog();
         } else if (tabName === "orders") {
           renderOrdersDashboard();
-        } else if (tabName === "master") {
+        } else if (tabName === "master" && isMasterUser()) {
           renderMasterAdminPanel();
         }
-        lucide.createIcons();
+        if (typeof lucide !== "undefined") lucide.createIcons();
       }
 
       function renderEventTypeUI() {
@@ -3143,6 +3155,7 @@
        * 15. MASTER ADMIN PANEL
        * ========================================================= */
       function renderMasterAdminPanel() {
+        if (!isMasterUser()) return;
         const settings = getMasterSettings();
         document.getElementById("master-domain-url").value = settings.customDomain || DEFAULT_LIVE_URL;
         document.getElementById("master-gemini-key").value = settings.geminiApiKey || DEFAULT_GEMINI_API_KEY;
@@ -3515,7 +3528,8 @@
 
         const mapQuery = encodeURIComponent((inv.venue || "") + " " + (inv.venueAddress || "Yangon Myanmar"));
         const mapBox = document.getElementById("guest-map-container");
-        mapBox.innerHTML = '<iframe title="Venue Map" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + mapQuery + '&t=&z=15&ie=UTF8&iwloc=&output=embed"></iframe>';
+        mapBox.dataset.mapSrc = "https://maps.google.com/maps?q=" + mapQuery + "&t=&z=15&ie=UTF8&iwloc=&output=embed";
+        mapBox.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-slate-400">Map loading...</div>';
         document.getElementById("guest-directions-btn").href = inv.mapUrl && inv.mapUrl.startsWith("http")
           ? inv.mapUrl
           : "https://www.google.com/maps/search/?api=1&query=" + mapQuery;
@@ -3554,6 +3568,67 @@
       /* =========================================================
        * 17. GUEST LINK LOADER (?invite=ID)
        * ========================================================= */
+      function fromFirestoreRestValue(v) {
+        if (!v || typeof v !== "object") return null;
+        if ("stringValue" in v) return v.stringValue;
+        if ("booleanValue" in v) return v.booleanValue;
+        if ("integerValue" in v) return Number(v.integerValue);
+        if ("doubleValue" in v) return Number(v.doubleValue);
+        if ("nullValue" in v) return null;
+        if ("timestampValue" in v) return v.timestampValue;
+        if ("arrayValue" in v) {
+          return Array.isArray(v.arrayValue.values) ? v.arrayValue.values.map(fromFirestoreRestValue) : [];
+        }
+        if ("mapValue" in v) {
+          const out = {};
+          const fields = v.mapValue.fields || {};
+          Object.keys(fields).forEach(k => { out[k] = fromFirestoreRestValue(fields[k]); });
+          return out;
+        }
+        return null;
+      }
+
+      async function fetchInviteFastRest(inviteId) {
+        const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(firebaseConfig.projectId) +
+          "/databases/(default)/documents/invitations/" + encodeURIComponent(inviteId);
+        const res = await fetch(url, { method: "GET", cache: "no-store" });
+        if (res.status === 404) return { notFound: true };
+        if (!res.ok) throw new Error("REST " + res.status);
+        const json = await res.json();
+        if (!json || !json.fields) return { notFound: true };
+        const parsed = fromFirestoreRestValue({ mapValue: { fields: json.fields } }) || {};
+        parsed.id = parsed.id || inviteId;
+        return { data: parsed };
+      }
+
+      async function loadAudioChunksFastRest(inviteId, invObj) {
+        if (!invObj || !invObj.audio) return invObj;
+        const needsUpload = invObj.audio._uploadChunks > 0;
+        const needsMc = invObj.audio._mcChunks > 0;
+        if (!needsUpload && !needsMc) return invObj;
+        const base = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(firebaseConfig.projectId) +
+          "/databases/(default)/documents/invitations/" + encodeURIComponent(inviteId) + "/audio_chunks/";
+        const fetchChunk = (docId) => fetch(base + encodeURIComponent(docId))
+          .then(r => (r.ok ? r.json() : null))
+          .then(j => (j && j.fields && j.fields.data ? (j.fields.data.stringValue || "") : ""))
+          .catch(() => "");
+        const tasks = [];
+        if (needsUpload) {
+          tasks.push(
+            Promise.all(Array.from({ length: invObj.audio._uploadChunks }, (_, i) => fetchChunk("upload_" + i)))
+              .then(parts => { const full = parts.join(""); if (full) invObj.audio.uploadDataUrl = full; })
+          );
+        }
+        if (needsMc) {
+          tasks.push(
+            Promise.all(Array.from({ length: invObj.audio._mcChunks }, (_, i) => fetchChunk("mc_" + i)))
+              .then(parts => { const full = parts.join(""); if (full) invObj.audio.mcAudioDataUrl = full; })
+          );
+        }
+        await Promise.all(tasks);
+        return invObj;
+      }
+
       async function loadGuestInvitationById(inviteId) {
         showView("view-guest-loading");
         document.getElementById("guest-loading-spinner").classList.remove("hidden");
@@ -3562,21 +3637,35 @@
         let found = null;
         let errReason = "";
 
-        if (db) {
-          try {
-            const doc = await db.collection("invitations").doc(inviteId).get();
-            if (doc.exists) {
-              found = Object.assign({ id: doc.id }, doc.data());
-              // Load large audio chunks in parallel in background so cover opens instantly!
-              loadAudioChunksFromCloud(inviteId, found);
-            } else {
-              errReason = "ဖိတ်စာ ID (" + inviteId + ") ကို Cloud တွင် ရှာမတွေ့ပါ။";
+        // 1. Fast-Path: Direct Firestore REST API (no SDK WebChannel delay — 3x-5x faster!)
+        try {
+          const restRes = await fetchInviteFastRest(inviteId);
+          if (restRes && restRes.data) {
+            found = restRes.data;
+            loadAudioChunksFastRest(inviteId, found);
+          } else if (restRes && restRes.notFound) {
+            errReason = "ဖိတ်စာ ID (" + inviteId + ") ကို Cloud တွင် ရှာမတွေ့ပါ။";
+          }
+        } catch (restErr) {
+          // 2. Fallback to Firebase SDK if REST fails
+          if (db) {
+            try {
+              const doc = await db.collection("invitations").doc(inviteId).get();
+              if (doc.exists) {
+                found = Object.assign({ id: doc.id }, doc.data());
+                loadAudioChunksFromCloud(inviteId, found);
+              } else {
+                errReason = "ဖိတ်စာ ID (" + inviteId + ") ကို Cloud တွင် ရှာမတွေ့ပါ။";
+              }
+            } catch (err) {
+              errReason = "Cloud ချိတ်ဆက်မှု (သို့မဟုတ်) Permission Error: " + (err && err.message ? err.message : "Network error");
             }
-          } catch (err) {
-            errReason = "Cloud ချိတ်ဆက်မှု (သို့မဟုတ်) Permission Error: " + (err && err.message ? err.message : "Network error");
+          } else {
+            errReason = "Cloud ချိတ်ဆက်မှု မရပါ (" + (restErr && restErr.message ? restErr.message : "Network error") + ")";
           }
         }
 
+        // 3. Local cache fallback (same device)
         if (!found) {
           const localMap = lsGet(LS_KEYS.INVITES, {});
           if (localMap[inviteId]) {
@@ -3590,7 +3679,7 @@
           document.getElementById("guest-loading-spinner").classList.add("hidden");
           document.getElementById("guest-loading-error").classList.remove("hidden");
           document.getElementById("guest-error-detail").textContent = errReason || "ဖိတ်စာကို ရှာမတွေ့ပါ။ Link မှန်ကန်ကြောင်း ပြန်လည်စစ်ဆေးပါ။";
-          lucide.createIcons();
+          if (typeof lucide !== "undefined") lucide.createIcons();
         }
       }
 
@@ -3722,6 +3811,7 @@
           AudioEngine.stop();
           lsRemove(LS_KEYS.SESSION);
           currentUser = null;
+          currentInvite = null;
           document.getElementById("login-password").value = "";
           showView("view-login");
         });
@@ -4035,13 +4125,18 @@
             AudioEngine.start(activeGuestInvite.audio);
           }
 
+          const mapBox = document.getElementById("guest-map-container");
+          if (mapBox && mapBox.dataset.mapSrc && !mapBox.querySelector("iframe")) {
+            mapBox.innerHTML = '<iframe title="Venue Map" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="' + mapBox.dataset.mapSrc + '"></iframe>';
+          }
+
           setTimeout(() => {
             overlay.classList.add("opened");
             document.getElementById("guest-floating-pills").classList.remove("hidden");
             const muteIcon = document.getElementById("guest-mute-icon");
             if (muteIcon) muteIcon.setAttribute("data-lucide", "volume-2");
-            lucide.createIcons();
-          }, 950);
+            if (typeof lucide !== "undefined") lucide.createIcons();
+          }, 900);
         });
 
         // Guest Viewer: Exit Preview
@@ -4158,13 +4253,23 @@
       }
 
       async function bootApp() {
-        setupPwaAssets();
         bindAllEvents();
-        await initFirebase();
-        const hasInviteParam = new URLSearchParams(window.location.search).has("invite");
-        if (!hasInviteParam) {
-          syncMasterSettingsFromCloud();
+        const params = new URLSearchParams(window.location.search);
+        const inviteId = params.get("invite");
+
+        if (inviteId) {
+          // Guest Fast-Path: start fetching invitation IMMEDIATELY; init Firebase & PWA icons in parallel
+          const loadPromise = loadGuestInvitationById(inviteId);
+          initFirebase();
+          setTimeout(setupPwaAssets, 50);
+          await loadPromise;
+          if (typeof lucide !== "undefined") lucide.createIcons();
+          return;
         }
+
+        setupPwaAssets();
+        await initFirebase();
+        syncMasterSettingsFromCloud();
         await bootRoute(false);
         if (typeof lucide !== "undefined") lucide.createIcons();
       }

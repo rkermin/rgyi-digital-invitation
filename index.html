@@ -829,7 +829,7 @@
             </div>
 
             <div id="music-box-upload" class="hidden space-y-2">
-              <label class="block text-xs text-slate-300">ဖုန်းထဲမှ MP3 ဖိုင်ရွေးပါ (Firestore 1MB အတွင်းဆံ့ရန် 350KB အောက် အကြံပြုပါသည်)</label>
+              <label class="block text-xs text-slate-300">ဖုန်းထဲမှ MP3 သီချင်းအပြည့် ရွေးပါ (အများဆုံး 6MB အထိ Auto-Chunk ဖြင့် Cloud ပေါ်သိမ်းပေးပါသည်)</label>
               <div class="flex items-center gap-2">
                 <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs cursor-pointer flex items-center gap-1.5">
                   <i data-lucide="file-audio" class="w-3.5 h-3.5"></i> MP3 ဖိုင်ရွေးပါ
@@ -1141,18 +1141,10 @@
       </div>
     </div>
 
-    <!-- Guest Floating Controls (Mute Toggle + MC Replay + Hands-Free Auto-Scroll — No Sliders) -->
-    <div id="guest-floating-pills" class="hidden fixed bottom-5 right-4 z-[700] flex flex-col gap-2 items-end">
-      <button id="btn-guest-replay-mc" type="button" class="hidden px-3.5 py-2 rounded-full bg-slate-900/90 border border-amber-400/40 text-amber-200 text-xs font-semibold shadow-xl backdrop-blur-md flex items-center gap-1.5">
-        <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-        <span>MC ပြန်နားထောင်မည်</span>
-      </button>
-      <button id="btn-guest-autoscroll" type="button" class="px-3.5 py-2 rounded-full bg-slate-900/90 border border-amber-400/40 text-amber-200 text-xs font-semibold shadow-xl backdrop-blur-md flex items-center gap-1.5">
-        <i data-lucide="chevrons-down" class="w-3.5 h-3.5"></i>
-        <span id="autoscroll-label">Auto-Scroll</span>
-      </button>
-      <button id="btn-guest-mute" type="button" class="w-11 h-11 rounded-full bg-slate-900/90 border border-amber-400/40 text-amber-300 shadow-xl backdrop-blur-md flex items-center justify-center" title="Mute / Unmute">
-        <i id="guest-mute-icon" data-lucide="volume-2" class="w-5 h-5"></i>
+    <!-- Guest Floating Control: Minimal Corner Mute/Unmute Toggle ONLY -->
+    <div id="guest-floating-pills" class="hidden fixed bottom-4 right-4 z-[700]">
+      <button id="btn-guest-mute" type="button" class="w-9 h-9 rounded-full bg-slate-900/75 border border-amber-400/35 text-amber-300 shadow-lg backdrop-blur-md flex items-center justify-center hover:bg-slate-800/90 transition" title="Mute / Unmute">
+        <i id="guest-mute-icon" data-lucide="volume-2" class="w-4 h-4"></i>
       </button>
     </div>
 
@@ -2137,7 +2129,7 @@
               const playSrc = dataUrlToBlobUrl(rawSrc);
               if (playSrc !== rawSrc) this.bgBlobUrl = playSrc;
               this.bgAudioEl.src = playSrc;
-              this.bgAudioEl.loop = true;
+              this.bgAudioEl.loop = false;
               this.bgAudioEl.muted = false;
               this.bgAudioEl.volume = mVol;
               this.bgAudioEl.play().catch(() => {});
@@ -3044,16 +3036,21 @@
       }
 
       async function saveAudioChunksToCloud(inviteId, fieldKey, dataUrl) {
-        const CHUNK_LEN = 380000; // 380KB safe string chunks (well under Firestore 1MB field limit)
+        const CHUNK_LEN = 380000; // 380KB safe string chunks (supports up to 6MB full songs!)
         const total = Math.ceil(dataUrl.length / CHUNK_LEN);
         const col = db.collection("invitations").doc(inviteId).collection("audio_chunks");
-        for (let i = 0; i < total; i++) {
-          await col.doc(fieldKey + "_" + i).set({
-            field: fieldKey,
-            index: i,
-            total: total,
-            data: dataUrl.slice(i * CHUNK_LEN, (i + 1) * CHUNK_LEN)
-          });
+        const BATCH = 5;
+        for (let i = 0; i < total; i += BATCH) {
+          const jobs = [];
+          for (let j = i; j < Math.min(total, i + BATCH); j++) {
+            jobs.push(col.doc(fieldKey + "_" + j).set({
+              field: fieldKey,
+              index: j,
+              total: total,
+              data: dataUrl.slice(j * CHUNK_LEN, (j + 1) * CHUNK_LEN)
+            }));
+          }
+          await Promise.all(jobs);
         }
         return total;
       }
@@ -3615,26 +3612,6 @@
           cancelAnimationFrame(autoScrollRaf);
           autoScrollRaf = null;
         }
-        const lbl = document.getElementById("autoscroll-label");
-        if (lbl) lbl.textContent = "Auto-Scroll";
-      }
-
-      function startAutoScroll() {
-        stopAutoScroll();
-        isAutoScrolling = true;
-        const lbl = document.getElementById("autoscroll-label");
-        if (lbl) lbl.textContent = "Scrolling...";
-
-        const step = () => {
-          if (!isAutoScrolling) return;
-          window.scrollBy(0, 0.75);
-          if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
-            stopAutoScroll();
-            return;
-          }
-          autoScrollRaf = requestAnimationFrame(step);
-        };
-        autoScrollRaf = requestAnimationFrame(step);
       }
 
       // Pause auto-scroll automatically when guest touches or wheels
@@ -4225,8 +4202,9 @@
         document.getElementById("inp-mp3-file").addEventListener("change", (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
-          if (file.size > 650 * 1024) {
-            showToast("သတိပြုရန်: MP3 ဖိုင်ကြီးနေပါက Firestore 1MB ကျော်နိုင်ပါသည်။ External MP3 Link သို့မဟုတ် Built-in သံစဉ် သုံးနိုင်ပါသည်။", "warn");
+          if (file.size > 6 * 1024 * 1024) {
+            showToast("MP3 ဖိုင် 6MB ထက်ကြီးနေပါသည် — 6MB အောက် MP3 ဖိုင်ရွေးပါ (သို့မဟုတ်) MP3 Link ထည့်သုံးပါ။", "error");
+            return;
           }
           const reader = new FileReader();
           reader.onload = () => {
@@ -4420,11 +4398,6 @@
           setTimeout(() => {
             overlay.classList.add("opened");
             document.getElementById("guest-floating-pills").classList.remove("hidden");
-            const replayBtn = document.getElementById("btn-guest-replay-mc");
-            if (replayBtn) {
-              const hasMc = !!(activeGuestInvite && activeGuestInvite.audio && (activeGuestInvite.audio.mcAudioDataUrl || activeGuestInvite.audio._mcChunks > 0));
-              replayBtn.classList.toggle("hidden", !hasMc);
-            }
             const muteIcon = document.getElementById("guest-mute-icon");
             if (muteIcon) muteIcon.setAttribute("data-lucide", "volume-2");
             refreshIcons();
@@ -4441,13 +4414,6 @@
         });
 
         // Guest Viewer: Mute Toggle & Auto-Scroll Pill
-        document.getElementById("btn-guest-replay-mc").addEventListener("click", () => {
-          AudioEngine.replayMc();
-          const btn = document.getElementById("btn-guest-mute");
-          btn.innerHTML = '<i id="guest-mute-icon" data-lucide="volume-2" class="w-5 h-5"></i>';
-          refreshIcons();
-        });
-
         document.getElementById("btn-guest-mute").addEventListener("click", () => {
           const nextMuted = !AudioEngine.isMuted;
           AudioEngine.setMuted(nextMuted);
@@ -4455,17 +4421,8 @@
             AudioEngine.start(activeGuestInvite.audio, true);
           }
           const btn = document.getElementById("btn-guest-mute");
-          btn.innerHTML = '<i id="guest-mute-icon" data-lucide="' + (AudioEngine.isMuted ? "volume-x" : "volume-2") + '" class="w-5 h-5"></i>';
+          btn.innerHTML = '<i id="guest-mute-icon" data-lucide="' + (AudioEngine.isMuted ? "volume-x" : "volume-2") + '" class="w-4 h-4"></i>';
           refreshIcons();
-        });
-
-        document.getElementById("btn-guest-autoscroll").addEventListener("click", (e) => {
-          e.stopPropagation();
-          if (isAutoScrolling) {
-            stopAutoScroll();
-          } else {
-            startAutoScroll();
-          }
         });
 
         // Guest Viewer: KPay Copy & Download QR

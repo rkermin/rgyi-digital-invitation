@@ -14,18 +14,31 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <script>
+    (function () {
+      try {
+        var invId = new URLSearchParams(window.location.search).get("invite");
+        if (invId) {
+          window.__rgyiPreloadId = invId;
+          var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          if (ctrl) setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6500);
+          window.__rgyiPreloadPromise = fetch(
+            "https://firestore.googleapis.com/v1/projects/rgyi-invitation/databases/(default)/documents/invitations/" + encodeURIComponent(invId) + "?key=AIzaSyBfH5zmusLeDx8EpHdRlcoInNrBw6Pq7Uk",
+            { method: "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined }
+          ).catch(function () { return null; });
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-  <!-- Firebase Compat SDK v10 -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
     :root {
@@ -885,6 +898,11 @@
               <textarea id="inp-mc-script" rows="5" placeholder="Gemini AI ဖြင့် ဖိတ်ကြားစကား ရေးသားနိုင်ပါသည်..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white leading-relaxed"></textarea>
             </div>
 
+            <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+              <input id="inp-mc-loop" type="checkbox" class="rounded accent-amber-400 w-4 h-4" />
+              <span>AI MC အသံကို ထပ်ခါတလဲလဲ Loop ဖွင့်မည် (ပုံမှန်အားဖြင့် ၁ ကြိမ်ကြေညာပြီး သီချင်းဆက်လာပါမည်)</span>
+            </label>
+
             <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800">
               <div class="text-xs">
                 <span class="text-slate-400">AI MC Audio Status: </span>
@@ -1123,8 +1141,12 @@
       </div>
     </div>
 
-    <!-- Guest Floating Controls (Mute Toggle + Hands-Free Auto-Scroll ONLY — No Sliders) -->
+    <!-- Guest Floating Controls (Mute Toggle + MC Replay + Hands-Free Auto-Scroll — No Sliders) -->
     <div id="guest-floating-pills" class="hidden fixed bottom-5 right-4 z-[700] flex flex-col gap-2 items-end">
+      <button id="btn-guest-replay-mc" type="button" class="hidden px-3.5 py-2 rounded-full bg-slate-900/90 border border-amber-400/40 text-amber-200 text-xs font-semibold shadow-xl backdrop-blur-md flex items-center gap-1.5">
+        <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+        <span>MC ပြန်နားထောင်မည်</span>
+      </button>
       <button id="btn-guest-autoscroll" type="button" class="px-3.5 py-2 rounded-full bg-slate-900/90 border border-amber-400/40 text-amber-200 text-xs font-semibold shadow-xl backdrop-blur-md flex items-center gap-1.5">
         <i data-lucide="chevrons-down" class="w-3.5 h-3.5"></i>
         <span id="autoscroll-label">Auto-Scroll</span>
@@ -1460,44 +1482,54 @@
         canvas.height = size;
         const ctx = canvas.getContext("2d");
 
-        // Deep navy radial background
-        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
-        bgGrad.addColorStop(0, "#0b132b");
-        bgGrad.addColorStop(0.55, "#152347");
-        bgGrad.addColorStop(1, "#060b19");
-        ctx.fillStyle = bgGrad;
+        // Crisp pure white background (Google-style minimalist icon)
+        ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, size, size);
 
-        // Outer gold border
-        const pad = size * 0.07;
-        const goldGrad = ctx.createLinearGradient(0, 0, size, size);
-        goldGrad.addColorStop(0, "#fff0bd");
-        goldGrad.addColorStop(0.5, "#d4af37");
-        goldGrad.addColorStop(1, "#9a7116");
+        const sw = size * 0.135;
+        const left = size * 0.27;
+        const top = size * 0.20;
+        const bottom = size * 0.80;
+        const midY = size * 0.53;
+        const bowlRight = size * 0.72;
+        const legEndX = size * 0.74;
+        const rCap = sw / 2;
+        const cyBowl = (top + midY) / 2;
+        const bowlR = (midY - top) / 2;
+        const cxBowl = bowlRight - bowlR;
 
-        ctx.strokeStyle = goldGrad;
-        ctx.lineWidth = size * 0.028;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = sw;
+
+        // 1. Top half of bowl (Google Red #EA4335)
+        ctx.strokeStyle = "#EA4335";
         ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, size * 0.14) : ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+        ctx.moveTo(left + rCap, top);
+        ctx.lineTo(cxBowl, top);
+        ctx.arc(cxBowl, cyBowl, bowlR, -Math.PI / 2, 0, false);
         ctx.stroke();
 
-        // Inner ornament ring
-        ctx.strokeStyle = "rgba(243, 210, 122, 0.35)";
-        ctx.lineWidth = size * 0.008;
+        // 2. Bottom half of bowl (Google Yellow #FBBC05)
+        ctx.strokeStyle = "#FBBC05";
         ctx.beginPath();
-        ctx.arc(size / 2, size / 2, size * 0.33, 0, Math.PI * 2);
+        ctx.arc(cxBowl, cyBowl, bowlR, 0, Math.PI / 2, false);
+        ctx.lineTo(left + rCap, midY);
         ctx.stroke();
 
-        // Monogram R Gyi
-        ctx.fillStyle = goldGrad;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = "bold " + Math.round(size * 0.25) + "px Georgia, serif";
-        ctx.fillText("R Gyi", size / 2, size * 0.46);
+        // 3. Diagonal leg (Google Green #34A853)
+        ctx.strokeStyle = "#34A853";
+        ctx.beginPath();
+        ctx.moveTo(cxBowl + sw * 0.1, midY + sw * 0.05);
+        ctx.lineTo(legEndX, bottom);
+        ctx.stroke();
 
-        ctx.fillStyle = "#f8e7b5";
-        ctx.font = "600 " + Math.round(size * 0.075) + "px sans-serif";
-        ctx.fillText("DIGITAL INVITATION", size / 2, size * 0.67);
+        // 4. Vertical stem (Google Blue #4285F4)
+        ctx.strokeStyle = "#4285F4";
+        ctx.beginPath();
+        ctx.moveTo(left + rCap, top);
+        ctx.lineTo(left + rCap, bottom);
+        ctx.stroke();
 
         return canvas.toDataURL("image/png");
       }
@@ -1573,8 +1605,33 @@
         pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full ' + dotColor + '"></span><span>' + escapeHtml(label) + '</span>';
       }
 
+      let firebaseLoadPromise = null;
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = false;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureFirebaseScripts() {
+        if (typeof firebase !== "undefined" && firebase.firestore) return true;
+        if (!firebaseLoadPromise) {
+          firebaseLoadPromise = loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+            .then(() => loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"))
+            .then(() => loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"))
+            .then(() => true)
+            .catch(() => false);
+        }
+        return firebaseLoadPromise;
+      }
+
       async function initFirebase() {
         try {
+          await ensureFirebaseScripts();
           if (typeof firebase === "undefined") {
             updateCloudPill("offline", "Local Mode");
             return;
@@ -1931,6 +1988,7 @@
             mcVolume: 95,
             mcScript: "",
             mcVoice: "Kore",
+            mcLoop: false,
             mcAudioDataUrl: ""
           },
           promo: promo,
@@ -2094,11 +2152,29 @@
             const mcSrc = dataUrlToBlobUrl(audioCfg.mcAudioDataUrl);
             if (mcSrc !== audioCfg.mcAudioDataUrl) this.mcBlobUrl = mcSrc;
             this.mcAudioEl.src = mcSrc;
-            this.mcAudioEl.loop = false;
+            this.mcAudioEl.loop = !!audioCfg.mcLoop;
             this.mcAudioEl.muted = false;
             this.mcAudioEl.volume = mcVol;
             this.mcAudioEl.play().catch(() => {});
           }
+        },
+
+        replayMc() {
+          if (!this.lastAudioCfg || !this.lastAudioCfg.mcAudioDataUrl) return;
+          this.isMuted = false;
+          if (!this.mcAudioEl) {
+            this.mcAudioEl = new Audio();
+            this.mcAudioEl.playsInline = true;
+          }
+          if (!this.mcAudioEl.src || this.mcAudioEl.src === SILENT_WAV) {
+            const mcSrc = dataUrlToBlobUrl(this.lastAudioCfg.mcAudioDataUrl);
+            if (mcSrc !== this.lastAudioCfg.mcAudioDataUrl) this.mcBlobUrl = mcSrc;
+            this.mcAudioEl.src = mcSrc;
+          }
+          this.mcAudioEl.muted = false;
+          this.mcAudioEl.volume = Math.max(0, Math.min(1, (Number(this.lastAudioCfg.mcVolume) || 95) / 100));
+          this.mcAudioEl.currentTime = 0;
+          this.mcAudioEl.play().catch(() => {});
         },
 
         setMuted(muted) {
@@ -2205,27 +2281,20 @@
       }
 
       async function ensureUnderFirestoreLimit(inviteObj) {
-        let size = getByteSize(inviteObj);
-        if (size <= MAX_SAFE_BYTES) return inviteObj;
-
-        // Pass 1 & 2: progressively compress photos
-        const passes = [
-          { dim: 720, q: 0.62 },
-          { dim: 540, q: 0.50 },
-          { dim: 420, q: 0.42 }
-        ];
-        for (let p = 0; p < passes.length && size > MAX_SAFE_BYTES; p++) {
-          if (Array.isArray(inviteObj.photos) && inviteObj.photos.length) {
-            const compressed = [];
-            for (let i = 0; i < inviteObj.photos.length; i++) {
-              compressed.push(await recompressDataUrl(inviteObj.photos[i], passes[p].dim, passes[p].q));
+        // Keep EVERY photo crisp HD (1280px, 0.85) — only recompress an individual photo if it exceeds 520KB
+        if (Array.isArray(inviteObj.photos) && inviteObj.photos.length) {
+          const out = [];
+          for (let i = 0; i < inviteObj.photos.length; i++) {
+            let p = inviteObj.photos[i];
+            if (typeof p === "string" && p.length > 520000) {
+              p = await recompressDataUrl(p, 1150, 0.80);
             }
-            inviteObj.photos = compressed;
+            out.push(p);
           }
-          if (inviteObj.kpay && inviteObj.kpay.qrDataUrl) {
-            inviteObj.kpay.qrDataUrl = await recompressDataUrl(inviteObj.kpay.qrDataUrl, 360, 0.65);
-          }
-          size = getByteSize(inviteObj);
+          inviteObj.photos = out;
+        }
+        if (inviteObj.kpay && inviteObj.kpay.qrDataUrl && inviteObj.kpay.qrDataUrl.length > 300000) {
+          inviteObj.kpay.qrDataUrl = await recompressDataUrl(inviteObj.kpay.qrDataUrl, 560, 0.82);
         }
         return inviteObj;
       }
@@ -2233,9 +2302,10 @@
       function updateSizeMeter() {
         if (!currentInvite) return;
         const previewDoc = Object.assign({}, currentInvite, {
+          photos: Array.isArray(currentInvite.photos) && currentInvite.photos.length ? [currentInvite.photos[0]] : [],
           audio: Object.assign({}, currentInvite.audio, {
-            uploadDataUrl: (currentInvite.audio && currentInvite.audio.uploadDataUrl && currentInvite.audio.uploadDataUrl.length > 180000) ? "" : (currentInvite.audio ? currentInvite.audio.uploadDataUrl : ""),
-            mcAudioDataUrl: (currentInvite.audio && currentInvite.audio.mcAudioDataUrl && currentInvite.audio.mcAudioDataUrl.length > 180000) ? "" : (currentInvite.audio ? currentInvite.audio.mcAudioDataUrl : "")
+            uploadDataUrl: (currentInvite.audio && currentInvite.audio.uploadDataUrl && currentInvite.audio.uploadDataUrl.length > 320000) ? "" : (currentInvite.audio ? currentInvite.audio.uploadDataUrl : ""),
+            mcAudioDataUrl: (currentInvite.audio && currentInvite.audio.mcAudioDataUrl && currentInvite.audio.mcAudioDataUrl.length > 320000) ? "" : (currentInvite.audio ? currentInvite.audio.mcAudioDataUrl : "")
           })
         });
         const bytes = getByteSize(previewDoc);
@@ -2256,14 +2326,15 @@
        * ========================================================= */
       function buildLocalFallbackMcScript(inv) {
         const typeIntro = {
-          wedding: "မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံပါစေခင်ဗျာ။ " + (inv.wedding.groomName || "သတို့သား") + " နှင့် " + (inv.wedding.brideName || "သတို့သမီး") + " တို့၏ " + inv.title + " သို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ခင်မင်လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။",
-          donation: "သာဓု သာဓု သာဓု ခေါ်ဆိုနိုင်ကြပါစေ။ " + inv.title + " အခမ်းအနားသို့ ကြွရောက်ကုသိုလ်ယူ ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။",
-          birthday: "ပျော်ရွှင်ဖွယ် မင်္ဂလာနေ့ရက်လေးဖြစ်ပါစေ။ " + (inv.birthday.name || "မွေးနေ့ရှင်") + " ၏ " + inv.title + " သို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ခင်မင်စွာ ဖိတ်ကြားအပ်ပါသည်။",
-          funeral: "လေးစားအပ်ပါသော မိတ်ဆွေသင်္ဂဟများခင်ဗျာ။ " + (inv.funeral.name || "ကွယ်လွန်သူ") + " အား ရည်စူးကျင်းပမည့် " + inv.title + " သို့ ကြွရောက်တရားတော်နာယူပေးပါရန် ကျန်ရစ်သူမိသားစုမှ ဖိတ်ကြားအပ်ပါသည်။"
+          wedding: "မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံကြပါစေကြောင်း နှုတ်ခွန်းဆက်သအပ်ပါတယ်ရှင်။ နှစ်ဖက်မိဘများ၏ သဘောတူညီချက်ဖြင့် " + (inv.wedding.groomName || "သတို့သား") + " နှင့် " + (inv.wedding.brideName || "သတို့သမီး") + " တို့၏ " + inv.title + " မဟာမင်္ဂလာအခမ်းအနားကြီးကို စည်ကားသိုက်မြိုက်စွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။",
+          donation: "မင်္ဂလာပါရှင်။ သာဓု သာဓု သာဓု ခေါ်ဆိုနိုင်ကြပါစေ။ ဗုဒ္ဓသာသနာတော်အား ရည်စူး၍ " + inv.title + " မြတ်ဒါနကုသိုလ်ပွဲကြီးကို ကြည်ညိုသဒ္ဒါပွားများစွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။",
+          birthday: "ပျော်ရွှင်ဖွယ် မင်္ဂလာနေ့ရက်လေး ဖြစ်ပါစေရှင်။ ချစ်လှစွာသော " + (inv.birthday.name || "မွေးနေ့ရှင်") + " ၏ " + inv.title + " အမှတ်တရပွဲလေးသို့ မိတ်ဆွေသင်္ဂဟများ ပျော်ရွှင်စွာ ပါဝင်ဆင်နွှဲနိုင်ရန် ဖိတ်ကြားအပ်ပါတယ်။",
+          funeral: "လေးစားအပ်ပါသော ဆွေမျိုးမိတ်သင်္ဂဟများခင်ဗျာ။ ကွယ်လွန်သူ " + (inv.funeral.name || "") + " အား ရည်စူး၍ ကုသိုလ်ကောင်းမှု အမျှပေးဝေမည့် " + inv.title + " အခမ်းအနားသို့ ကြွရောက်တရားတော်နာယူပေးပါရန် ကျန်ရစ်သူမိသားစုမှ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်။"
         };
         return (typeIntro[inv.eventType] || inv.message) +
-          "\nကျင်းပမည့်နေ့ရက်မှာ " + (inv.myanmarDate || inv.date) + "၊ အချိန် " + (inv.time || "") + " ဖြစ်ပြီး နေရာမှာ " + (inv.venue || "") + " တွင် ဖြစ်ပါသည်။" +
-          "\nအောက်ဘက်ရှိ RSVP Form တွင် တက်ရောက်မည့်လူဦးရေနှင့် ဆုမွန်ကောင်းစကားလေးများ ဖြည့်စွက်ပေးသွားကြပါရန် မေတ္တာရပ်ခံ ဖိတ်ခေါ်အပ်ပါသည်။";
+          "\nချစ်ခင်လေးစားရပါသော ဆွေမျိုးမိတ်သင်္ဂဟ အပေါင်းတို့ခင်ဗျာ — အခမ်းအနားကျင်းပမည့် နေ့ရက်မှာ " + (inv.myanmarDate || inv.date) + " ဖြစ်ပြီး၊ အချိန် " + (inv.time || "") + " တွင် " + (inv.venue || "") + " (" + (inv.venueAddress || "") + ") ၌ ကျင်းပပြုလုပ်မည် ဖြစ်ပါသည်။" +
+          "\nမိတ်ဆွေတို့၏ ကြွရောက်ချီးမြှင့်မှုသည် မိသားစုအတွက် အထူးဂုဏ်ယူဝမ်းမြောက်ဖွယ် ဖြစ်ပါသဖြင့် မပျက်မကွက် ကြွရောက်ပေးပါရန် လှိုက်လှဲနွေးထွေးစွာ ဖိတ်ကြားအပ်ပါသည်။" +
+          "\nနောက်ဆုံးအနေဖြင့် အောက်ဘက်ရှိ RSVP Form ထဲတွင် တက်ရောက်မည့်လူဦးရေနှင့် မင်္ဂလာဆုမွန်ကောင်းစကားလေးများ ရေးသားပေးပို့ခဲ့ကြပါရန် မေတ္တာရပ်ခံ ဖိတ်ခေါ်အပ်ပါတယ်ရှင်။";
       }
 
       async function generateGeminiMcScript() {
@@ -2271,10 +2342,10 @@
         const btn = document.getElementById("btn-gen-mc-script");
         btn.disabled = true;
         btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ရေးသားနေသည်...';
-        lucide.createIcons();
+        refreshIcons();
 
         const apiKey = getMasterSettings().geminiApiKey || DEFAULT_GEMINI_API_KEY;
-        const prompt = "Write a warm, respectful, formal Burmese (Myanmar language) MC announcement script (3-4 concise sentences) for this digital invitation. End with a polite request asking guests to fill out the RSVP form below with their guest count and wishes.\n" +
+        const prompt = "Write a rich, warm, respectful, formal Burmese (Myanmar language) Master of Ceremonies (MC) announcement script (5-7 full sentences, around 45-60 seconds when spoken aloud) for this digital invitation. Include a warm greeting, host/couple/donor details, full date/time/venue, an emotional welcome, and end with a polite request asking guests to fill out the RSVP form below with their guest count and wishes.\n" +
           "Event Type: " + currentInvite.eventType + "\n" +
           "Title: " + currentInvite.title + "\n" +
           "Date: " + (currentInvite.myanmarDate || currentInvite.date) + " " + currentInvite.time + "\n" +
@@ -2319,7 +2390,7 @@
         } finally {
           btn.disabled = false;
           btn.innerHTML = '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Gemini AI MC Script ရေးမည်';
-          lucide.createIcons();
+          refreshIcons();
           updateSizeMeter();
         }
       }
@@ -2382,7 +2453,7 @@
         const btn = document.getElementById("btn-gen-mc-voice");
         btn.disabled = true;
         btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> အသံထုတ်နေသည်...';
-        lucide.createIcons();
+        refreshIcons();
 
         const errBox = document.getElementById("mc-api-error-box");
         if (errBox) { errBox.classList.add("hidden"); errBox.textContent = ""; }
@@ -2466,7 +2537,7 @@
         } finally {
           btn.disabled = false;
           btn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i> အသံထုတ်မည်';
-          lucide.createIcons();
+          refreshIcons();
         }
       }
 
@@ -2488,6 +2559,14 @@
       /* =========================================================
        * 12. STUDIO UI RENDERERS & FORM SYNC
        * ========================================================= */
+      function refreshIcons() {
+        try {
+          if (typeof lucide !== "undefined" && lucide.createIcons) {
+            refreshIcons();
+          }
+        } catch (e) {}
+      }
+
       function showView(viewId) {
         ["view-guest-loading", "view-login", "view-studio", "view-guest"].forEach(id => {
           const el = document.getElementById(id);
@@ -2495,7 +2574,7 @@
         });
         const target = document.getElementById(viewId);
         if (target) target.classList.remove("hidden");
-        lucide.createIcons();
+        refreshIcons();
       }
 
       function isMasterUser() {
@@ -2529,7 +2608,7 @@
         } else if (tabName === "master" && isMasterUser()) {
           renderMasterAdminPanel();
         }
-        if (typeof lucide !== "undefined") lucide.createIcons();
+        refreshIcons();
       }
 
       function renderEventTypeUI() {
@@ -2594,7 +2673,7 @@
           row.appendChild(del);
           container.appendChild(row);
         });
-        lucide.createIcons();
+        refreshIcons();
       }
 
       function populateStudioFromInvite() {
@@ -2678,6 +2757,7 @@
         document.getElementById("val-mc-vol").textContent = (a.mcVolume != null ? a.mcVolume : 95) + "%";
         document.getElementById("inp-mc-script").value = a.mcScript || "";
         document.getElementById("inp-mc-voice").value = a.mcVoice || "Kore";
+        document.getElementById("inp-mc-loop").checked = !!a.mcLoop;
         updateMcAudioStatusUI();
 
         renderGalleryPreview();
@@ -2757,6 +2837,7 @@
         inv.audio.mcVolume = Number(document.getElementById("inp-mc-vol").value);
         inv.audio.mcScript = document.getElementById("inp-mc-script").value.trim();
         inv.audio.mcVoice = document.getElementById("inp-mc-voice").value;
+        inv.audio.mcLoop = document.getElementById("inp-mc-loop").checked;
 
         if (currentUser) {
           inv.promo = getPromoForUser(currentUser.username);
@@ -2796,7 +2877,7 @@
           });
           grid.appendChild(btn);
         });
-        lucide.createIcons();
+        refreshIcons();
       }
 
       function renderDesignsCatalog() {
@@ -2882,7 +2963,7 @@
           });
           grid.appendChild(wrap);
         });
-        lucide.createIcons();
+        refreshIcons();
       }
 
       /* =========================================================
@@ -2913,6 +2994,53 @@
           return out;
         }
         return "";
+      }
+
+      async function saveExtraPhotosToCloud(inviteId, extraPhotos) {
+        if (!db || !Array.isArray(extraPhotos) || !extraPhotos.length) return 0;
+        const col = db.collection("invitations").doc(inviteId).collection("photo_items");
+        await Promise.all(
+          extraPhotos.map((dataUrl, idx) =>
+            col.doc("photo_" + idx).set({ index: idx, data: dataUrl })
+          )
+        );
+        return extraPhotos.length;
+      }
+
+      async function loadExtraPhotosFromCloud(inviteId, invObj) {
+        if (!db || !invObj || !(invObj._extraPhotoCount > 0)) return invObj;
+        try {
+          const col = db.collection("invitations").doc(inviteId).collection("photo_items");
+          const docs = await Promise.all(
+            Array.from({ length: invObj._extraPhotoCount }, (_, i) => col.doc("photo_" + i).get())
+          );
+          const extras = docs.map(d => (d.exists ? (d.data().data || "") : "")).filter(Boolean);
+          if (extras.length) {
+            const first = Array.isArray(invObj.photos) && invObj.photos.length ? [invObj.photos[0]] : [];
+            invObj.photos = first.concat(extras);
+          }
+        } catch (e) {}
+        return invObj;
+      }
+
+      async function loadExtraPhotosFastRest(inviteId, invObj) {
+        if (!invObj || !(invObj._extraPhotoCount > 0)) return invObj;
+        const base = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(firebaseConfig.projectId) +
+          "/databases/(default)/documents/invitations/" + encodeURIComponent(inviteId) + "/photo_items/";
+        const fetchOne = (i) => fetch(base + "photo_" + i + "?key=" + encodeURIComponent(firebaseConfig.apiKey))
+          .then(r => (r.ok ? r.json() : null))
+          .then(j => (j && j.fields && j.fields.data ? (j.fields.data.stringValue || "") : ""))
+          .catch(() => "");
+        const extras = (await Promise.all(
+          Array.from({ length: invObj._extraPhotoCount }, (_, i) => fetchOne(i))
+        )).filter(Boolean);
+        if (extras.length) {
+          const first = Array.isArray(invObj.photos) && invObj.photos.length ? [invObj.photos[0]] : [];
+          invObj.photos = first.concat(extras);
+        } else {
+          await loadExtraPhotosFromCloud(inviteId, invObj);
+        }
+        return invObj;
       }
 
       async function saveAudioChunksToCloud(inviteId, fieldKey, dataUrl) {
@@ -2982,8 +3110,17 @@
         let cloudErrMsg = "";
         if (db) {
           try {
-            // Prepare clean Firestore-safe copy; move any large audio (>180KB) into safe chunks
+            // Prepare clean Firestore-safe copy: Photo #1 HD inline for instant Cover; Photos #2..20 HD in photo_items subcollection
             const cloudDoc = sanitizeForFirestore(JSON.parse(JSON.stringify(currentInvite)));
+            let extraPhotosToStore = [];
+            if (Array.isArray(cloudDoc.photos) && cloudDoc.photos.length > 1) {
+              extraPhotosToStore = cloudDoc.photos.slice(1);
+              cloudDoc.photos = [cloudDoc.photos[0]];
+            }
+            cloudDoc._extraPhotoCount = extraPhotosToStore.length
+              ? await saveExtraPhotosToCloud(currentInvite.id, extraPhotosToStore)
+              : 0;
+
             let uploadAudioToChunk = "";
             let mcAudioToChunk = "";
 
@@ -3074,7 +3211,7 @@
 
         modal.classList.remove("hidden");
         modal.classList.add("flex");
-        lucide.createIcons();
+        refreshIcons();
       }
 
       function downloadShareQrPng() {
@@ -3156,7 +3293,7 @@
           row.querySelector('[data-act="rsvp"]').addEventListener("click", () => openRsvpDetailPanel(inv));
           row.querySelector('[data-act="edit"]').addEventListener("click", async () => {
             const copy = JSON.parse(JSON.stringify(inv));
-            await loadAudioChunksFromCloud(copy.id, copy);
+            await Promise.all([loadAudioChunksFromCloud(copy.id, copy), loadExtraPhotosFromCloud(copy.id, copy)]);
             currentInvite = copy;
             populateStudioFromInvite();
             switchStudioTab("editor");
@@ -3168,7 +3305,7 @@
           });
           row.querySelector('[data-act="preview"]').addEventListener("click", async () => {
             const copy = JSON.parse(JSON.stringify(inv));
-            await loadAudioChunksFromCloud(copy.id, copy);
+            await Promise.all([loadAudioChunksFromCloud(copy.id, copy), loadExtraPhotosFromCloud(copy.id, copy)]);
             openGuestViewer(copy, true);
           });
           row.querySelector('[data-act="delete"]').addEventListener("click", () => {
@@ -3185,7 +3322,7 @@
           });
           container.appendChild(row);
         });
-        lucide.createIcons();
+        refreshIcons();
       }
 
       async function fetchRsvpsForInvite(inviteId) {
@@ -3302,7 +3439,7 @@
           });
           container.appendChild(row);
         });
-        lucide.createIcons();
+        refreshIcons();
       }
 
       /* =========================================================
@@ -3389,7 +3526,8 @@
 
       function startCountdown(dateStr) {
         if (countdownTimer) clearInterval(countdownTimer);
-        const targetTime = dateStr ? new Date(dateStr + "T09:00:00").getTime() : Date.now() + 86400000;
+        const parsedT = dateStr ? new Date(dateStr + "T09:00:00").getTime() : NaN;
+        const targetTime = Number.isFinite(parsedT) ? parsedT : (Date.now() + 86400000);
         const tick = () => {
           const diff = Math.max(0, targetTime - Date.now());
           const d = Math.floor(diff / 86400000);
@@ -3652,7 +3790,7 @@
         document.getElementById("guest-promo-address").textContent = promo.address;
 
         renderGuestWishesWall(inv.id);
-        lucide.createIcons();
+        refreshIcons();
       }
 
       /* =========================================================
@@ -3680,8 +3818,22 @@
 
       async function fetchInviteFastRest(inviteId) {
         const url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(firebaseConfig.projectId) +
-          "/databases/(default)/documents/invitations/" + encodeURIComponent(inviteId);
-        const res = await fetch(url, { method: "GET", cache: "no-store" });
+          "/databases/(default)/documents/invitations/" + encodeURIComponent(inviteId) +
+          "?key=" + encodeURIComponent(firebaseConfig.apiKey);
+        let res = null;
+        if (window.__rgyiPreloadId === inviteId && window.__rgyiPreloadPromise) {
+          res = await window.__rgyiPreloadPromise;
+          window.__rgyiPreloadPromise = null;
+        }
+        if (!res) {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 6500) : null;
+          try {
+            res = await fetch(url, { method: "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+          } finally {
+            if (timer) clearTimeout(timer);
+          }
+        }
         if (res.status === 404) return { notFound: true };
         if (!res.ok) throw new Error("REST " + res.status);
         const json = await res.json();
@@ -3698,7 +3850,7 @@
         if (!needsUpload && !needsMc) return invObj;
         const base = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(firebaseConfig.projectId) +
           "/databases/(default)/documents/invitations/" + encodeURIComponent(inviteId) + "/audio_chunks/";
-        const fetchChunk = (docId) => fetch(base + encodeURIComponent(docId))
+        const fetchChunk = (docId) => fetch(base + encodeURIComponent(docId) + "?key=" + encodeURIComponent(firebaseConfig.apiKey))
           .then(r => (r.ok ? r.json() : null))
           .then(j => (j && j.fields && j.fields.data ? (j.fields.data.stringValue || "") : ""))
           .catch(() => "");
@@ -3737,17 +3889,38 @@
           if (restRes && restRes.data) {
             found = restRes.data;
             found._audioReadyPromise = loadAudioChunksFastRest(inviteId, found);
+            if (found._extraPhotoCount > 0) {
+              loadExtraPhotosFastRest(inviteId, found).then(() => {
+                if (activeGuestInvite === found) {
+                  const d = DESIGNS_200.find(x => x.id === found.designId) || DESIGNS_200[0];
+                  startHeroSlideshow(found.photos || [], d);
+                  renderMarqueeGallery(found.photos || []);
+                }
+              });
+            }
           } else if (restRes && restRes.notFound) {
             errReason = "ဖိတ်စာ ID (" + inviteId + ") ကို Cloud တွင် ရှာမတွေ့ပါ။";
           }
         } catch (restErr) {
-          // 2. Fallback to Firebase SDK if REST fails
+          // 2. Fallback to Firebase SDK if REST fails (lazy-load SDK now if not loaded yet)
+          if (!db) {
+            await initFirebase();
+          }
           if (db) {
             try {
               const doc = await db.collection("invitations").doc(inviteId).get();
               if (doc.exists) {
                 found = Object.assign({ id: doc.id }, doc.data());
                 found._audioReadyPromise = loadAudioChunksFromCloud(inviteId, found);
+                if (found._extraPhotoCount > 0) {
+                  loadExtraPhotosFromCloud(inviteId, found).then(() => {
+                    if (activeGuestInvite === found) {
+                      const d = DESIGNS_200.find(x => x.id === found.designId) || DESIGNS_200[0];
+                      startHeroSlideshow(found.photos || [], d);
+                      renderMarqueeGallery(found.photos || []);
+                    }
+                  });
+                }
               } else {
                 errReason = "ဖိတ်စာ ID (" + inviteId + ") ကို Cloud တွင် ရှာမတွေ့ပါ။";
               }
@@ -3768,12 +3941,19 @@
         }
 
         if (found) {
-          openGuestViewer(found, false);
+          try {
+            openGuestViewer(found, false);
+          } catch (renderErr) {
+            document.getElementById("guest-loading-spinner").classList.add("hidden");
+            document.getElementById("guest-loading-error").classList.remove("hidden");
+            document.getElementById("guest-error-detail").textContent = "ဖိတ်စာပြသရာတွင် အမှားဖြစ်နေပါသည်: " + (renderErr && renderErr.message ? renderErr.message : "Render error");
+            refreshIcons();
+          }
         } else {
           document.getElementById("guest-loading-spinner").classList.add("hidden");
           document.getElementById("guest-loading-error").classList.remove("hidden");
           document.getElementById("guest-error-detail").textContent = errReason || "ဖိတ်စာကို ရှာမတွေ့ပါ။ Link မှန်ကန်ကြောင်း ပြန်လည်စစ်ဆေးပါ။";
-          if (typeof lucide !== "undefined") lucide.createIcons();
+          refreshIcons();
         }
       }
 
@@ -3881,7 +4061,7 @@
             const m = document.getElementById("pwa-modal");
             m.classList.remove("hidden");
             m.classList.add("flex");
-            lucide.createIcons();
+            refreshIcons();
           });
         });
 
@@ -3986,7 +4166,7 @@
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           try {
-            const dataUrl = await compressImageFile(file, 420, 0.72);
+            const dataUrl = await compressImageFile(file, 600, 0.85);
             currentInvite.kpay.qrDataUrl = dataUrl;
             const img = document.getElementById("preview-kpay-qr");
             img.src = dataUrl;
@@ -4025,7 +4205,7 @@
           const toProcess = files.slice(0, remaining);
           for (let i = 0; i < toProcess.length; i++) {
             try {
-              const dataUrl = await compressImageFile(toProcess[i], 820, 0.68);
+              const dataUrl = await compressImageFile(toProcess[i], 1280, 0.85);
               currentInvite.photos.push(dataUrl);
             } catch (err) {}
           }
@@ -4077,7 +4257,7 @@
             AudioEngine.start(currentInvite.audio);
             btn.innerHTML = '<i data-lucide="square" class="w-3.5 h-3.5"></i> <span>Stop Mix</span>';
           }
-          lucide.createIcons();
+          refreshIcons();
         });
 
         // Gemini AI MC buttons
@@ -4240,9 +4420,14 @@
           setTimeout(() => {
             overlay.classList.add("opened");
             document.getElementById("guest-floating-pills").classList.remove("hidden");
+            const replayBtn = document.getElementById("btn-guest-replay-mc");
+            if (replayBtn) {
+              const hasMc = !!(activeGuestInvite && activeGuestInvite.audio && (activeGuestInvite.audio.mcAudioDataUrl || activeGuestInvite.audio._mcChunks > 0));
+              replayBtn.classList.toggle("hidden", !hasMc);
+            }
             const muteIcon = document.getElementById("guest-mute-icon");
             if (muteIcon) muteIcon.setAttribute("data-lucide", "volume-2");
-            if (typeof lucide !== "undefined") lucide.createIcons();
+            refreshIcons();
           }, 900);
         });
 
@@ -4256,6 +4441,13 @@
         });
 
         // Guest Viewer: Mute Toggle & Auto-Scroll Pill
+        document.getElementById("btn-guest-replay-mc").addEventListener("click", () => {
+          AudioEngine.replayMc();
+          const btn = document.getElementById("btn-guest-mute");
+          btn.innerHTML = '<i id="guest-mute-icon" data-lucide="volume-2" class="w-5 h-5"></i>';
+          refreshIcons();
+        });
+
         document.getElementById("btn-guest-mute").addEventListener("click", () => {
           const nextMuted = !AudioEngine.isMuted;
           AudioEngine.setMuted(nextMuted);
@@ -4264,7 +4456,7 @@
           }
           const btn = document.getElementById("btn-guest-mute");
           btn.innerHTML = '<i id="guest-mute-icon" data-lucide="' + (AudioEngine.isMuted ? "volume-x" : "volume-2") + '" class="w-5 h-5"></i>';
-          if (typeof lucide !== "undefined") lucide.createIcons();
+          refreshIcons();
         });
 
         document.getElementById("btn-guest-autoscroll").addEventListener("click", (e) => {
@@ -4317,7 +4509,10 @@
           allLocal[activeGuestInvite.id].unshift(entry);
           lsSet(LS_KEYS.RSVPS, allLocal);
 
-          // Save to Firestore
+          // Save to Firestore (ensure SDK loaded if Guest opened via Fast-Path)
+          if (!db) {
+            await initFirebase();
+          }
           if (db) {
             try {
               await db.collection("invitations").doc(activeGuestInvite.id).collection("rsvps").add(entry);
@@ -4369,12 +4564,10 @@
         const inviteId = params.get("invite");
 
         if (inviteId) {
-          // Guest Fast-Path: start fetching invitation IMMEDIATELY; init Firebase & PWA icons in parallel
-          const loadPromise = loadGuestInvitationById(inviteId);
-          initFirebase();
-          setTimeout(setupPwaAssets, 50);
-          await loadPromise;
-          if (typeof lucide !== "undefined") lucide.createIcons();
+          // Guest Instant-Path: render invitation immediately from preloaded REST fetch; load Firebase SDK lazily in background
+          await loadGuestInvitationById(inviteId);
+          setTimeout(() => { initFirebase(); setupPwaAssets(); }, 400);
+          refreshIcons();
           return;
         }
 
@@ -4382,9 +4575,10 @@
         await initFirebase();
         syncMasterSettingsFromCloud();
         await bootRoute(false);
-        if (typeof lucide !== "undefined") lucide.createIcons();
+        refreshIcons();
       }
 
+      window.addEventListener("load", refreshIcons);
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bootApp);
       } else {

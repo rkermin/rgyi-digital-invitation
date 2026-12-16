@@ -2744,7 +2744,7 @@
         document.getElementById("inp-mc-vol").value = a.mcVolume != null ? a.mcVolume : 95;
         document.getElementById("val-mc-vol").textContent = (a.mcVolume != null ? a.mcVolume : 95) + "%";
         document.getElementById("inp-mc-script").value = a.mcScript || "";
-        document.getElementById("inp-mc-voice").value = a.mcVoice || "Kore";
+        
         document.getElementById("inp-mc-loop").checked = !!a.mcLoop;
         updateMcAudioStatusUI();
 
@@ -2824,7 +2824,7 @@
         inv.audio.musicVolume = Number(document.getElementById("inp-music-vol").value);
         inv.audio.mcVolume = Number(document.getElementById("inp-mc-vol").value);
         inv.audio.mcScript = document.getElementById("inp-mc-script").value.trim();
-        inv.audio.mcVoice = document.getElementById("inp-mc-voice").value;
+        inv.audio.mcVoice = "male";
         inv.audio.mcLoop = document.getElementById("inp-mc-loop").checked;
 
         if (currentUser) {

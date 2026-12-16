@@ -2106,7 +2106,7 @@ const ANIMATION_MODES = [
           const mcVol = Math.max(0, Math.min(1, (Number(audioCfg.mcVolume) || 95) / 100));
 
           if (audioCfg.mode === "builtin") {
-            this.playBuiltIn(audioCfg.builtinTrack || "royal_harp", mVol);
+            if((audioCfg.builtinTrack||"").startsWith("yt_")){let f=document.getElementById("yt-player");if(!f){f=document.createElement("iframe");f.id="yt-player";f.style.display="none";document.body.appendChild(f)}f.src="https://www.youtube.com/embed/"+audioCfg.builtinTrack.slice(3)+"?autoplay=1&loop=1&playlist="+audioCfg.builtinTrack.slice(3)}else this.playBuiltIn(audioCfg.builtinTrack || "royal_harp", mVol);
           } else {
             const rawSrc = audioCfg.mode === "upload" ? audioCfg.uploadDataUrl : audioCfg.externalUrl;
             if (rawSrc) {

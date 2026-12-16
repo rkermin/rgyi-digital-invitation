@@ -872,20 +872,15 @@
           <!-- Gemini AI MC Studio -->
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <h2 class="text-sm font-bold text-amber-300 flex items-center gap-2">
-              <i data-lucide="mic" class="w-4 h-4"></i> Gemini AI MC Script &amp; Voice Studio
+              <i data-lucide="mic" class="w-4 h-4"></i> MC Script Studio (ကျားအသံအတွက်)
             </h2>
 
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-gen-mc-script" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5">
-                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Gemini AI MC Script ရေးမည်
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်
               </button>
-              <select id="inp-mc-voice" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-                <option value="Kore">မ (Female — Kore)</option>
-                <option value="Charon">ကျား (Male — Charon)</option>
-              </select>
-              <button id="btn-gen-mc-voice" type="button" class="px-3.5 py-2 rounded-xl gold-gradient text-slate-950 font-bold text-xs flex items-center gap-1.5">
-                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> အသံထုတ်မည်
-              </button>
+              
+              <button id="btn-record-mc" type="button" class="px-3.5 py-2 rounded-xl gold-gradient text-slate-950 font-bold text-xs">အသံသွင်းမည်</button>
               <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> MC အသံဖိုင်တင်မည်
                 <input id="inp-mc-audio-file" type="file" accept="audio/*" class="hidden" />
@@ -895,7 +890,7 @@
 
             <div>
               <label class="block text-xs text-slate-300 mb-1">AI MC ဖိတ်ကြားစကား (အဆုံးတွင် RSVP ဖြည့်ရန် ဖိတ်ခေါ်ချက်ပါဝင်သည်)</label>
-              <textarea id="inp-mc-script" rows="5" placeholder="Gemini AI ဖြင့် ဖိတ်ကြားစကား ရေးသားနိုင်ပါသည်..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white leading-relaxed"></textarea>
+              <textarea id="inp-mc-script" rows="5" placeholder="MC ဖိတ်ကြားစကား ရေးပါ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white leading-relaxed"></textarea>
             </div>
 
             <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
@@ -985,10 +980,7 @@
               <label class="block text-xs text-slate-300 mb-1">Custom Domain / Netlify Live URL</label>
               <input id="master-domain-url" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
             </div>
-            <div>
-              <label class="block text-xs text-slate-300 mb-1">Gemini API Key (AI MC Script &amp; Voice)</label>
-              <input id="master-gemini-key" type="password" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-            </div>
+            
             <button id="btn-save-master-settings" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">
               Settings သိမ်းဆည်းမည်
             </button>
@@ -1320,7 +1312,7 @@
         measurementId: "G-7WG0TXB9MQ"
       };
 
-      const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6JxkHV3BTWJvgy8dmuHS-3XiTICUg9oZDiJuZ0p4cUkKg";
+      const DEFAULT_GEMINI_API_KEY = "";
       const DEFAULT_LIVE_URL = "https://rgyi-digital-invitation.netlify.app";
       const DEFAULT_PROMO = {
         name: "R Gyi-Digital Invitation",
@@ -2336,7 +2328,10 @@
         btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ရေးသားနေသည်...';
         refreshIcons();
 
-        const apiKey = getMasterSettings().geminiApiKey || DEFAULT_GEMINI_API_KEY;
+        document.getElementById("inp-mc-script").value = "မင်္ဂလာပါ ခင်ဗျာ။ " + (currentInvite.title||"") + " အခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။ " + (currentInvite.myanmarDate||currentInvite.date||"") + " " + (currentInvite.time||"") + " အချိန်တွင် " + (currentInvite.venue||"") + " ၌ ကျင်းပမည်ဖြစ်ပါသည်။ ကြွရောက်လာမည့် ဧည့်သည်တော်များအနေဖြင့် အောက်ပါ RSVP ဖောင်တွင် အကြောင်းပြန်ပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည် ခင်ဗျာ။";
+        currentInvite.audio.mcScript = document.getElementById("inp-mc-script").value;
+        btn.disabled=false; btn.innerHTML="MC Script ရေးမည်"; showToast("MC Script ရေးပြီးပါပြီ။","success"); return;
+        const apiKey = "";
         const prompt = "Write a rich, warm, respectful, formal Burmese (Myanmar language) Master of Ceremonies (MC) announcement script (5-7 full sentences, around 45-60 seconds when spoken aloud) for this digital invitation. Include a warm greeting, host/couple/donor details, full date/time/venue, an emotional welcome, and end with a polite request asking guests to fill out the RSVP form below with their guest count and wishes.\n" +
           "Event Type: " + currentInvite.eventType + "\n" +
           "Title: " + currentInvite.title + "\n" +
@@ -2381,7 +2376,7 @@
           showToast("Built-in မြန်မာ AI MC Script ကို အလိုအလျောက် ဖြည့်ပေးလိုက်ပါပြီ။", "info");
         } finally {
           btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Gemini AI MC Script ရေးမည်';
+          btn.innerHTML = '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်';
           refreshIcons();
           updateSizeMeter();
         }
@@ -3382,7 +3377,7 @@
         if (!isMasterUser()) return;
         const settings = getMasterSettings();
         document.getElementById("master-domain-url").value = settings.customDomain || DEFAULT_LIVE_URL;
-        document.getElementById("master-gemini-key").value = settings.geminiApiKey || DEFAULT_GEMINI_API_KEY;
+        
 
         const container = document.getElementById("resellers-list-container");
         const list = getResellers();
@@ -4240,7 +4235,15 @@
 
         // Gemini AI MC buttons
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
-        document.getElementById("btn-gen-mc-voice").addEventListener("click", generateGeminiMcVoice);
+        let mcRecorder=null, mcChunks=[];
+        document.getElementById("btn-record-mc").addEventListener("click", async (e)=>{
+          if(mcRecorder && mcRecorder.state==="recording"){ mcRecorder.stop(); e.target.textContent="အသံသွင်းမည်"; return; }
+          const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+          mcChunks=[]; mcRecorder=new MediaRecorder(stream);
+          mcRecorder.ondataavailable=ev=>mcChunks.push(ev.data);
+          mcRecorder.onstop=()=>{ const blob=new Blob(mcChunks,{type:mcRecorder.mimeType}); const r=new FileReader(); r.onload=()=>{currentInvite.audio.mcAudioDataUrl=r.result; updateMcAudioStatusUI(); updateSizeMeter(); showToast("အသံသွင်းပြီး ထည့်ပြီးပါပြီ။","success");}; r.readAsDataURL(blob); stream.getTracks().forEach(t=>t.stop()); };
+          mcRecorder.start(); e.target.textContent="ရပ်မည် ⏹";
+        });
         document.getElementById("btn-clear-mc-audio").addEventListener("click", () => {
           currentInvite.audio.mcAudioDataUrl = "";
           updateMcAudioStatusUI();
@@ -4285,7 +4288,7 @@
         document.getElementById("btn-save-master-settings").addEventListener("click", async () => {
           const settings = getMasterSettings();
           settings.customDomain = document.getElementById("master-domain-url").value.trim() || DEFAULT_LIVE_URL;
-          settings.geminiApiKey = document.getElementById("master-gemini-key").value.trim() || DEFAULT_GEMINI_API_KEY;
+          settings.geminiApiKey = "";
           await saveMasterSettings(settings);
           showToast("Master Settings သိမ်းဆည်းပြီးပါပြီ။", "success");
         });

@@ -3689,7 +3689,7 @@ const ANIMATION_MODES = [
           coverBgPhoto.classList.add("hidden");
         }
 
-        coverCard.style.backgroundImage = "url("+(COVER_IMGS[inv.category]||COVER_IMGS.wedding)+")"; coverCard.style.backgroundSize="cover"; coverCard.style.backgroundPosition="center";
+        coverCard.style.backgroundImage = "url("+(COVER_IMGS[inv.eventType]||COVER_IMGS.wedding)+")"; coverCard.style.backgroundSize="cover"; coverCard.style.backgroundPosition="center";
         coverCard.style.borderColor = design.accent;
         coverCard.style.color = design.accent;
         document.getElementById("cover-pattern-layer").className = "absolute inset-0 pointer-events-none opacity-60 " + design.pattern;

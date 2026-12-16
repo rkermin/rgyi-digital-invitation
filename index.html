@@ -2738,7 +2738,7 @@
         setMusicModeUI(a.mode || "builtin");
         document.getElementById("inp-builtin-track").value = a.builtinTrack || "royal_harp";
         document.getElementById("mp3-file-name").textContent = a.uploadName || "မရွေးရသေးပါ";
-        document.getElementById("inp-mp3-url").value = a.externalUrl || "";
+        
         document.getElementById("inp-music-vol").value = a.musicVolume != null ? a.musicVolume : 45;
         document.getElementById("val-music-vol").textContent = (a.musicVolume != null ? a.musicVolume : 45) + "%";
         document.getElementById("inp-mc-vol").value = a.mcVolume != null ? a.mcVolume : 95;
@@ -2820,7 +2820,7 @@
         inv.kpay.name = document.getElementById("inp-kpay-name").value.trim();
 
         inv.audio.builtinTrack = document.getElementById("inp-builtin-track").value;
-        inv.audio.externalUrl = document.getElementById("inp-mp3-url").value.trim();
+        inv.audio.externalUrl = "";
         inv.audio.musicVolume = Number(document.getElementById("inp-music-vol").value);
         inv.audio.mcVolume = Number(document.getElementById("inp-mc-vol").value);
         inv.audio.mcScript = document.getElementById("inp-mc-script").value.trim();

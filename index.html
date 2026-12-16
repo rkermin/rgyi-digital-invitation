@@ -2324,7 +2324,7 @@ const ANIMATION_MODES = [
         btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ရေးသားနေသည်...';
         refreshIcons();
 
-        document.getElementById("inp-mc-script").value = "မင်္ဂလာပါ ခင်ဗျာ။ " + (currentInvite.title||"") + " အခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။ " + (currentInvite.myanmarDate||currentInvite.date||"") + " " + (currentInvite.time||"") + " အချိန်တွင် " + (currentInvite.venue||"") + " ၌ ကျင်းပမည်ဖြစ်ပါသည်။ ကြွရောက်လာမည့် ဧည့်သည်တော်များအနေဖြင့် အောက်ပါ RSVP ဖောင်တွင် အကြောင်းပြန်ပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည် ခင်ဗျာ။";
+        document.getElementById("inp-mc-script").value = "မင်္ဂလာပါ ခင်ဗျာ။ " + (currentInvite.wedding.groomName||"")+" နှင့် "+(currentInvite.wedding.brideName||"")+" တို့၏ "+(currentInvite.title||"") + " အခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။ " + (currentInvite.myanmarDate||currentInvite.date||"") + " " + (currentInvite.time||"") + " အချိန်တွင် " + (currentInvite.venue||"") + " ၌ ကျင်းပမည်ဖြစ်ပါသည်။ ကြွရောက်လာမည့် ဧည့်သည်တော်များအနေဖြင့် အောက်ပါ RSVP ဖောင်တွင် အကြောင်းပြန်ပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည် ခင်ဗျာ။";
         currentInvite.audio.mcScript = document.getElementById("inp-mc-script").value;
         btn.disabled=false; btn.innerHTML="MC Script ရေးမည်"; showToast("MC Script ရေးပြီးပါပြီ။","success"); return;
         const apiKey = "";
@@ -3597,7 +3597,7 @@ const ANIMATION_MODES = [
         modal.classList.add("flex");
       }
 
-      function stopAutoScroll() {
+      function startAutoScroll(){isAutoScrolling=true;const step=()=>{if(!isAutoScrolling)return;window.scrollBy(0,1);autoScrollRaf=requestAnimationFrame(step)};step()} function stopAutoScroll() {
         isAutoScrolling = false;
         if (autoScrollRaf) {
           cancelAnimationFrame(autoScrollRaf);
@@ -4370,7 +4370,7 @@ const ANIMATION_MODES = [
         document.getElementById("btn-open-invitation").addEventListener("click", () => {
           const wrapper = document.getElementById("guest-cover-wrapper");
           const overlay = document.getElementById("guest-cover-overlay");
-          wrapper.classList.add("opening");
+          wrapper.classList.add("opening"); setTimeout(startAutoScroll,1500);
 
           if (activeGuestInvite && activeGuestInvite.audio) {
             AudioEngine.unlockOnGesture();

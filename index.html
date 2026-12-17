@@ -15,6 +15,8 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Padauk:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -24,6 +26,7 @@
       try {
         var invId = new URLSearchParams(window.location.search).get("invite");
         if (invId) {
+          document.documentElement.classList.add("guest-link");
           window.__rgyiPreloadId = invId;
           var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
           if (ctrl) setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6500);
@@ -38,7 +41,6 @@
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -248,6 +250,7 @@
       #view-studio .studio-tabs .studio-tab-btn { flex: 1 1 auto; justify-content: center; padding-left: 0.5rem; padding-right: 0.5rem; }
     }
     #btn-guest-mute svg { display: block; }
+    html.guest-link #view-guest-loading { display: flex !important; }
   </style>
 </head>
 <body class="min-h-screen bg-[#070d1d] text-slate-100 antialiased selection:bg-amber-400/30 selection:text-amber-100">
@@ -755,6 +758,19 @@
 
       <!-- TAB 2: 200 DESIGNS + 6 3D ANIMATIONS -->
       <div id="studio-panel-designs" class="studio-panel hidden space-y-5">
+        <!-- Guest Background Mode -->
+        <div class="glass-card rounded-2xl p-5">
+          <h2 class="text-sm font-bold text-amber-300 mb-1 flex items-center gap-2">
+            <i data-lucide="image" class="w-4 h-4"></i> ဖိတ်စာ နောက်ခံ (Background) ရွေးချယ်ပါ
+          </h2>
+          <p class="text-xs text-slate-400 mb-3">ဖိတ်စာဖွင့်လိုက်ရင် ဧည့်သည်မြင်ရမယ့် နောက်ခံပါ။ ဒီဇိုင်းပြောင်းရင် နောက်ခံအရောင်လည်း လိုက်ပြောင်းပါမယ်။</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-bg-mode="design" class="bg-mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold">ဒီဇိုင်းနောက်ခံ</button>
+            <button type="button" data-bg-mode="photo" class="bg-mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold">ဓာတ်ပုံနောက်ခံ</button>
+            <button type="button" data-bg-mode="dark" class="bg-mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold">အမှောင်နောက်ခံ</button>
+          </div>
+        </div>
+
         <!-- 6 3D Opening Animations -->
         <div class="glass-card rounded-2xl p-5">
           <h2 class="text-sm font-bold text-amber-300 mb-3 flex items-center gap-2">
@@ -1100,6 +1116,7 @@
   <!-- VIEW 4: GUEST INVITATION VIEWER                           -->
   <!-- ========================================================= -->
   <section id="view-guest" class="hidden min-h-screen relative">
+    <div id="guest-bg-layer" class="fixed inset-0 z-0 pointer-events-none"></div>
     <!-- Admin Back-to-Studio Floating Button (Only visible in Preview Mode) -->
     <button id="btn-exit-preview" type="button" class="hidden fixed top-4 left-4 z-[900] px-3.5 py-2 rounded-full bg-slate-900/90 border border-amber-400/50 text-amber-200 text-xs font-bold shadow-xl backdrop-blur-md flex items-center gap-1.5 hover:bg-slate-800">
       <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Studio သို့ပြန်မည်
@@ -1156,7 +1173,7 @@
     </div>
 
     <!-- Guest Invitation Content -->
-    <div id="guest-content-body" class="min-h-screen pb-16">
+    <div id="guest-content-body" class="relative z-10 min-h-screen pb-16">
       <!-- Hero Auto-Cycling Ken Burns Slideshow -->
       <div id="guest-hero-section" class="relative min-h-[72vh] flex items-end justify-center overflow-hidden">
         <div id="guest-hero-slides" class="absolute inset-0"></div>
@@ -1927,6 +1944,7 @@ const ANIMATION_MODES = [
           owner: ownerUsername || "rgyi",
           eventType: "wedding",
           designId: "wedding_01",
+          backgroundMode: "design",
           animation: "envelope",
           title: SUBTYPE_PRESETS.wedding[0].title,
           subtitle: SUBTYPE_PRESETS.wedding[0].subtitle,
@@ -2619,6 +2637,7 @@ const ANIMATION_MODES = [
       }
 
       function showView(viewId) {
+        if (viewId !== "view-guest-loading") document.documentElement.classList.remove("guest-link");
         ["view-guest-loading", "view-login", "view-studio", "view-guest"].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.classList.add("hidden");
@@ -2731,6 +2750,7 @@ const ANIMATION_MODES = [
         const inv = currentInvite;
         const idInp = document.getElementById("inp-custom-link-id"); if (idInp) idInp.value = inv.id || "";
         renderEventTypeUI();
+        renderBackgroundModeUI();
 
         document.getElementById("inp-title").value = inv.title || "";
         document.getElementById("inp-subtitle").value = inv.subtitle || "";
@@ -3034,6 +3054,35 @@ const ANIMATION_MODES = [
           const box = document.getElementById("music-box-" + m);
           if (box) box.classList.toggle("hidden", m !== mode);
         });
+      }
+
+      function renderBackgroundModeUI() {
+        const mode = (currentInvite && currentInvite.backgroundMode) || "design";
+        document.querySelectorAll(".bg-mode-btn").forEach(btn => {
+          const active = btn.getAttribute("data-bg-mode") === mode;
+          btn.className = "bg-mode-btn py-2.5 px-2 rounded-xl border text-xs font-semibold transition " +
+            (active ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-slate-900 border-slate-700 text-slate-400");
+        });
+      }
+
+      function applyGuestBackground(inv, design) {
+        const layer = document.getElementById("guest-bg-layer");
+        if (!layer) return;
+        const mode = inv.backgroundMode || "design";
+        const coverImg = COVER_IMGS[inv.eventType] || COVER_IMGS.wedding;
+        layer.className = "fixed inset-0 z-0 pointer-events-none";
+        if (mode === "dark") {
+          layer.style.background = "linear-gradient(180deg, #070d1d, #0e1835 55%, #070d1d)";
+        } else if (mode === "photo" && inv.photos && inv.photos.length) {
+          layer.style.background = "linear-gradient(180deg, rgba(5,9,20,0.72), rgba(5,9,20,0.88)), url(\"" + inv.photos[0] + "\")";
+          layer.style.backgroundSize = "cover";
+          layer.style.backgroundPosition = "center";
+        } else {
+          layer.classList.add(design.pattern);
+          layer.style.background = "linear-gradient(180deg, " + design.bg1 + "f2, " + design.bg2 + "e6 55%, " + design.bg1 + "f2), url(" + coverImg + ")";
+          layer.style.backgroundSize = "cover";
+          layer.style.backgroundPosition = "center";
+        }
       }
 
       function renderAnimationsGrid() {
@@ -3378,18 +3427,24 @@ const ANIMATION_MODES = [
         document.getElementById("btn-open-live-link").href = shareUrl;
 
         const qrBox = document.getElementById("share-qr-box");
-        qrBox.innerHTML = "";
-        if (typeof QRCode !== "undefined") {
-          new QRCode(qrBox, {
-            text: shareUrl,
-            width: 196,
-            height: 196,
-            colorDark: "#0b132b",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
-          });
-        } else {
-          qrBox.innerHTML = '<div class="text-xs text-slate-600 text-center p-2">QR Library Loading...</div>';
+        const renderQr = () => {
+          qrBox.innerHTML = "";
+          if (typeof QRCode !== "undefined") {
+            new QRCode(qrBox, {
+              text: shareUrl,
+              width: 196,
+              height: 196,
+              colorDark: "#0b132b",
+              colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.H
+            });
+          } else {
+            qrBox.innerHTML = '<div class="text-xs text-slate-600 text-center p-2">QR Library Loading...</div>';
+          }
+        };
+        renderQr();
+        if (typeof QRCode === "undefined") {
+          loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(renderQr).catch(() => {});
         }
 
         modal.classList.remove("hidden");
@@ -3733,7 +3788,9 @@ const ANIMATION_MODES = [
         if (!photos || !photos.length) {
           const fallback = document.createElement("div");
           fallback.className = "absolute inset-0 " + design.pattern;
-          fallback.style.background = "linear-gradient(155deg, " + design.bg1 + ", " + design.bg2 + ")";
+          fallback.style.background = "linear-gradient(155deg, " + design.bg1 + "cc, " + design.bg2 + "99), url(" + (COVER_IMGS[activeGuestInvite && activeGuestInvite.eventType] || COVER_IMGS.wedding) + ")";
+          fallback.style.backgroundSize = "cover";
+          fallback.style.backgroundPosition = "center";
           box.appendChild(fallback);
           return;
         }
@@ -3792,20 +3849,58 @@ const ANIMATION_MODES = [
         modal.classList.add("flex");
       }
 
-      function startAutoScroll(){isAutoScrolling=true;const step=()=>{if(!isAutoScrolling)return;window.scrollBy(0,1);autoScrollRaf=requestAnimationFrame(step)};step()} function stopAutoScroll() {
+      let autoScrollWanted = false;
+      let autoScrollResumeTimer = null;
+      const AUTO_SCROLL_PX_PER_SEC = 26;
+      function startAutoScroll() {
+        autoScrollWanted = true;
+        if (isAutoScrolling) return;
+        isAutoScrolling = true;
+        let lastTs = null;
+        let carry = 0;
+        const step = (ts) => {
+          if (!isAutoScrolling) return;
+          if (lastTs == null) lastTs = ts;
+          const dt = Math.min(100, ts - lastTs);
+          lastTs = ts;
+          carry += AUTO_SCROLL_PX_PER_SEC * dt / 1000;
+          const whole = Math.floor(carry);
+          if (whole > 0) {
+            carry -= whole;
+            window.scrollBy(0, whole);
+          }
+          const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+          if (atBottom) { stopAutoScroll(); return; }
+          autoScrollRaf = requestAnimationFrame(step);
+        };
+        autoScrollRaf = requestAnimationFrame(step);
+      }
+      function pauseAutoScroll() {
         isAutoScrolling = false;
         if (autoScrollRaf) {
           cancelAnimationFrame(autoScrollRaf);
           autoScrollRaf = null;
         }
       }
+      function stopAutoScroll() {
+        autoScrollWanted = false;
+        if (autoScrollResumeTimer) { clearTimeout(autoScrollResumeTimer); autoScrollResumeTimer = null; }
+        pauseAutoScroll();
+      }
+      function scheduleAutoScrollResume() {
+        if (!autoScrollWanted) return;
+        if (autoScrollResumeTimer) clearTimeout(autoScrollResumeTimer);
+        autoScrollResumeTimer = setTimeout(() => { if (autoScrollWanted) startAutoScroll(); }, 2500);
+      }
 
-      // Pause auto-scroll automatically when guest touches or wheels
-      ["touchstart", "wheel", "mousedown"].forEach(evt => {
-        window.addEventListener(evt, () => {
-          if (isAutoScrolling) stopAutoScroll();
-        }, { passive: true });
-      });
+      // Hold to pause auto-scroll; it resumes gently after release/idle
+      window.addEventListener("touchstart", () => {
+        if (autoScrollWanted) { pauseAutoScroll(); if (autoScrollResumeTimer) clearTimeout(autoScrollResumeTimer); }
+      }, { passive: true });
+      window.addEventListener("touchend", scheduleAutoScrollResume, { passive: true });
+      window.addEventListener("wheel", () => {
+        if (autoScrollWanted) { pauseAutoScroll(); scheduleAutoScrollResume(); }
+      }, { passive: true });
 
       let activeGuestInvite = null;
 
@@ -3832,12 +3927,14 @@ const ANIMATION_MODES = [
       }
 
       function openGuestViewer(inv, previewFlag) {
+        window.__guestCoverOpened = false;
         activeGuestInvite = inv;
         isPreviewMode = !!previewFlag;
         AudioEngine.stop();
         stopAutoScroll();
 
         const design = DESIGNS_200.find(d => d.id === inv.designId) || DESIGNS_200[0];
+        applyGuestBackground(inv, design);
         showView("view-guest");
         window.scrollTo(0, 0);
 
@@ -4039,7 +4136,12 @@ const ANIMATION_MODES = [
       }
 
       async function loadGuestInvitationById(inviteId) {
-        showView("view-guest-loading");
+        const cachedInvite = lsGet("rgyi_guest_cache_" + inviteId, null);
+        let renderedFromCache = false;
+        if (cachedInvite && cachedInvite.id === inviteId) {
+          try { openGuestViewer(cachedInvite, false); renderedFromCache = true; } catch (e) {}
+        }
+        if (!renderedFromCache) showView("view-guest-loading");
         document.getElementById("guest-loading-spinner").classList.remove("hidden");
         document.getElementById("guest-loading-error").classList.add("hidden");
 
@@ -4105,13 +4207,22 @@ const ANIMATION_MODES = [
 
         if (found) {
           try {
-            openGuestViewer(found, false);
+            const cacheCopy = Object.assign({}, found);
+            delete cacheCopy._audioReadyPromise;
+            lsSet("rgyi_guest_cache_" + inviteId, cacheCopy);
+            if (!renderedFromCache || (!window.__guestCoverOpened && cachedInvite && found.updatedAt !== cachedInvite.updatedAt)) {
+              openGuestViewer(found, false);
+            } else if (renderedFromCache) {
+              activeGuestInvite = found;
+            }
           } catch (renderErr) {
             document.getElementById("guest-loading-spinner").classList.add("hidden");
             document.getElementById("guest-loading-error").classList.remove("hidden");
             document.getElementById("guest-error-detail").textContent = "ဖိတ်စာပြသရာတွင် အမှားဖြစ်နေပါသည်: " + (renderErr && renderErr.message ? renderErr.message : "Render error");
             refreshIcons();
           }
+        } else if (renderedFromCache) {
+          // Keep showing the cached invitation if the refresh failed.
         } else {
           document.getElementById("guest-loading-spinner").classList.add("hidden");
           document.getElementById("guest-loading-error").classList.remove("hidden");
@@ -4379,6 +4490,16 @@ const ANIMATION_MODES = [
           showToast(toProcess.length + " ပုံ Auto-compress လုပ်ပြီး ထည့်သွင်းပြီးပါပြီ။", "success");
         });
 
+        // Guest background mode buttons
+        document.querySelectorAll(".bg-mode-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (!currentInvite) return;
+            currentInvite.backgroundMode = btn.getAttribute("data-bg-mode");
+            renderBackgroundModeUI();
+            showToast("နောက်ခံ ပြောင်းပြီးပါပြီ — Preview မှာ ကြည့်နိုင်ပါသည်။", "success");
+          });
+        });
+
         // Music mode buttons
         document.querySelectorAll(".music-mode-btn").forEach(btn => {
           btn.addEventListener("click", () => { stopSongPreview(); setMusicModeUI(btn.getAttribute("data-music-mode")); });
@@ -4595,7 +4716,7 @@ const ANIMATION_MODES = [
         document.getElementById("btn-open-invitation").addEventListener("click", () => {
           const wrapper = document.getElementById("guest-cover-wrapper");
           const overlay = document.getElementById("guest-cover-overlay");
-          wrapper.classList.add("opening"); setTimeout(startAutoScroll,1500);
+          window.__guestCoverOpened = true; wrapper.classList.add("opening"); setTimeout(startAutoScroll,1500);
 
           if (activeGuestInvite && activeGuestInvite.audio) {
             AudioEngine.unlockOnGesture();

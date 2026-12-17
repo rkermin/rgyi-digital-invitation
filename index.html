@@ -231,7 +231,24 @@
 /* Hide scrollbar on horizontal tab bars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  .petal{position:absolute;width:10px;height:10px;background:#f9a8d4;border-radius:50% 0;animation:fall 6s linear infinite}@keyframes fall{to{transform:translateY(100vh) rotate(360deg)}} .cover-card-inner{transition:transform 1.2s ease,opacity 1.2s ease}.opening .cover-card-inner{transform:scale(1.05);opacity:.9} </style>
+  .petal{position:absolute;width:10px;height:10px;background:#f9a8d4;border-radius:50% 0;animation:fall 6s linear infinite}@keyframes fall{to{transform:translateY(100vh) rotate(360deg)}} .cover-card-inner{transition:transform 1.2s ease,opacity 1.2s ease}.opening .cover-card-inner{transform:scale(1.05);opacity:.9} 
+    /* Phone header fix: brand on its own row, actions full width below,
+       tabs wrap instead of running off the right edge. */
+    @media (max-width: 640px) {
+      #view-studio .studio-header-main { flex-wrap: wrap; row-gap: 0.5rem; }
+      #view-studio .studio-header-brand { flex: 1 1 100%; min-width: 0; }
+      #view-studio .studio-header-actions { flex: 1 1 100%; width: 100%; }
+      #view-studio #btn-preview-current,
+      #view-studio #btn-save-publish { flex: 1 1 0; justify-content: center; }
+      #view-studio #btn-logout { flex: 0 0 auto; }
+      #view-studio #cloud-status-pill { flex-shrink: 0; white-space: nowrap; }
+      #view-studio #studio-user-badge { min-width: 0; }
+      #view-studio .studio-tabs-wrap { overflow-x: visible; }
+      #view-studio .studio-tabs { flex-wrap: wrap; min-width: 0; }
+      #view-studio .studio-tabs .studio-tab-btn { flex: 1 1 auto; justify-content: center; padding-left: 0.5rem; padding-right: 0.5rem; }
+    }
+    #btn-guest-mute svg { display: block; }
+  </style>
 </head>
 <body class="min-h-screen bg-[#070d1d] text-slate-100 antialiased selection:bg-amber-400/30 selection:text-amber-100">
 
@@ -393,8 +410,8 @@
   <section id="view-studio" class="hidden min-h-screen flex flex-col">
     <!-- Top Header -->
     <header class="sticky top-0 z-40 glass-card border-b border-amber-400/20">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div class="studio-header-main max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <div class="studio-header-brand flex items-center gap-2.5 min-w-0">
           <img id="header-brand-icon" alt="R Gyi" class="w-9 h-9 rounded-xl border border-amber-400/40 shrink-0" />
           <div class="min-w-0">
             <div class="font-bold text-sm sm:text-base gold-text truncate">R Gyi-Digital Invitation</div>
@@ -408,7 +425,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="studio-header-actions flex items-center gap-1.5 sm:gap-2 shrink-0">
           
           <button id="btn-preview-current" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5">
             <i data-lucide="eye" class="w-4 h-4"></i>
@@ -418,15 +435,15 @@
             <i data-lucide="cloud-upload" class="w-4 h-4"></i>
             <span>Save &amp; Share</span>
           </button>
-          <button id="btn-logout" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white transition" title="Logout">
+          <button id="btn-logout" type="button" aria-label="Logout" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white transition" title="Logout">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
       <!-- Studio Navigation Tabs -->
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar">
-        <div class="flex items-center gap-1.5 min-w-max">
+      <div class="studio-tabs-wrap max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar">
+        <div class="studio-tabs flex items-center gap-1.5 min-w-max">
           <button type="button" data-studio-tab="editor" class="studio-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ဖိတ်စာဖန်တီးရန်
           </button>
@@ -1130,8 +1147,8 @@
 
     <!-- Guest Floating Control: Minimal Corner Mute/Unmute Toggle ONLY -->
     <div id="guest-floating-pills" class="hidden fixed bottom-4 right-4 z-[700]">
-      <button id="btn-guest-mute" type="button" class="w-9 h-9 rounded-full bg-slate-900/75 border border-amber-400/35 text-amber-300 shadow-lg backdrop-blur-md flex items-center justify-center hover:bg-slate-800/90 transition" title="Mute / Unmute">
-        <i id="guest-mute-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+      <button id="btn-guest-mute" type="button" aria-label="Mute / Unmute" class="w-10 h-10 rounded-full bg-slate-900/75 border border-amber-400/35 text-amber-300 shadow-lg backdrop-blur-md flex items-center justify-center hover:bg-slate-800/90 transition" title="Mute / Unmute">
+        <svg id="guest-mute-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px]" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.6 5.4a9.5 9.5 0 0 1 0 13.2"></path></svg>
       </button>
     </div>
 
@@ -2545,9 +2562,24 @@ const ANIMATION_MODES = [
       function refreshIcons() {
         try {
           if (typeof lucide !== "undefined" && lucide.createIcons) {
-            refreshIcons();
+            lucide.createIcons();
+          } else if (!window.__lucideIconRetry) {
+            window.__lucideIconRetry = true;
+            window.addEventListener("load", function () {
+              try { if (typeof lucide !== "undefined" && lucide.createIcons) lucide.createIcons(); } catch (e) {}
+            });
           }
         } catch (e) {}
+      }
+
+      function setGuestMuteIcon(muted) {
+        const btn = document.getElementById("btn-guest-mute");
+        if (!btn) return;
+        const speaker = '<path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"></path>';
+        const waves = muted
+          ? '<line x1="16" y1="9" x2="22" y2="15"></line><line x1="22" y1="9" x2="16" y2="15"></line>'
+          : '<path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.6 5.4a9.5 9.5 0 0 1 0 13.2"></path>';
+        btn.innerHTML = '<svg id="guest-mute-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px]" aria-hidden="true">' + speaker + waves + '</svg>';
       }
 
       function showView(viewId) {
@@ -4397,9 +4429,7 @@ const ANIMATION_MODES = [
           setTimeout(() => {
             overlay.classList.add("opened");
             document.getElementById("guest-floating-pills").classList.remove("hidden");
-            const muteIcon = document.getElementById("guest-mute-icon");
-            if (muteIcon) muteIcon.setAttribute("data-lucide", "volume-2");
-            refreshIcons();
+            setGuestMuteIcon(AudioEngine.isMuted);
           }, 900);
         });
 
@@ -4419,9 +4449,7 @@ const ANIMATION_MODES = [
           if (!nextMuted && !AudioEngine.isPlaying && activeGuestInvite && activeGuestInvite.audio) {
             AudioEngine.start(activeGuestInvite.audio, true);
           }
-          const btn = document.getElementById("btn-guest-mute");
-          btn.innerHTML = '<i id="guest-mute-icon" data-lucide="' + (AudioEngine.isMuted ? "volume-x" : "volume-2") + '" class="w-4 h-4"></i>';
-          refreshIcons();
+          setGuestMuteIcon(AudioEngine.isMuted);
         });
 
         // Guest Viewer: KPay Copy & Download QR

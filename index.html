@@ -2028,6 +2028,19 @@ const ANIMATION_MODES = [
         lastAudioCfg: null,
         isMuted: false,
         isPlaying: false,
+        musicVol: 0.45,
+        mcVol: 0.95,
+
+        setVolumes(music01, mc01) {
+          if (music01 != null && !isNaN(music01)) this.musicVol = Math.max(0, Math.min(1, music01));
+          if (mc01 != null && !isNaN(mc01)) this.mcVol = Math.max(0, Math.min(1, mc01));
+          if (this.bgAudioEl) this.bgAudioEl.volume = this.musicVol;
+          if (this.mcAudioEl) this.mcAudioEl.volume = this.mcVol;
+          if (this.lastAudioCfg) {
+            this.lastAudioCfg.musicVolume = Math.round(this.musicVol * 100);
+            this.lastAudioCfg.mcVolume = Math.round(this.mcVol * 100);
+          }
+        },
 
         unlockOnGesture() {
           this.ensureCtx();
@@ -2094,7 +2107,7 @@ const ANIMATION_MODES = [
             osc.type = trackName === "peaceful_pad" ? "sine" : trackName === "royal_harp" ? "triangle" : "sine";
             const freq = notes[(step * 2 + (step % 3)) % notes.length];
             osc.frequency.setValueAtTime(freq, now);
-            const targetVol = Math.max(0.001, (vol01 || 0.4) * 0.16);
+            const targetVol = Math.max(0.0001, (this.musicVol != null ? this.musicVol : (vol01 || 0.4)) * 0.16);
             g.gain.setValueAtTime(0.0001, now);
             g.gain.exponentialRampToValueAtTime(targetVol, now + 0.08);
             g.gain.exponentialRampToValueAtTime(0.0001, now + (tempo / 1000) * 1.45);
@@ -2122,8 +2135,10 @@ const ANIMATION_MODES = [
           this.lastAudioCfg = audioCfg;
           this.isMuted = false;
           this.isPlaying = true;
-          const mVol = Math.max(0, Math.min(1, (Number(audioCfg.musicVolume) || 45) / 100));
-          const mcVol = Math.max(0, Math.min(1, (Number(audioCfg.mcVolume) || 95) / 100));
+          const mVol = Math.max(0, Math.min(1, (audioCfg.musicVolume != null && !isNaN(Number(audioCfg.musicVolume)) ? Number(audioCfg.musicVolume) : 45) / 100));
+          const mcVol = Math.max(0, Math.min(1, (audioCfg.mcVolume != null && !isNaN(Number(audioCfg.mcVolume)) ? Number(audioCfg.mcVolume) : 95) / 100));
+          this.musicVol = mVol;
+          this.mcVol = mcVol;
 
           if (audioCfg.mode === "builtin") {
             const builtinTrack = audioCfg.builtinTrack || "royal_harp";
@@ -2190,7 +2205,7 @@ const ANIMATION_MODES = [
             this.mcAudioEl.src = mcSrc;
           }
           this.mcAudioEl.muted = false;
-          this.mcAudioEl.volume = Math.max(0, Math.min(1, (Number(this.lastAudioCfg.mcVolume) || 95) / 100));
+          this.mcAudioEl.volume = this.mcVol != null ? this.mcVol : 0.95;
           this.mcAudioEl.currentTime = 0;
           this.mcAudioEl.play().catch(() => {});
         },
@@ -2993,7 +3008,7 @@ const ANIMATION_MODES = [
           }
           songPreviewAudio.src = "./" + track;
           songPreviewAudio.loop = false;
-          songPreviewAudio.volume = 0.9;
+          songPreviewAudio.volume = Math.max(0, Math.min(1, Number(document.getElementById("inp-music-vol").value) / 100));
           if (status) status.textContent = "ဖွင့်နေသည် — " + label;
           setSongPreviewBtn(true);
           songPreviewAudio.play().catch(() => {
@@ -3001,7 +3016,8 @@ const ANIMATION_MODES = [
             if (status) status.textContent = "သီချင်း ဖွင့်၍ မရပါ။ ပြန်နှိပ်စမ်းပါ။";
           });
         } else {
-          AudioEngine.playBuiltIn(track, 0.45);
+          AudioEngine.setVolumes(Number(document.getElementById("inp-music-vol").value) / 100, null);
+          AudioEngine.playBuiltIn(track, AudioEngine.musicVol);
           if (status) status.textContent = "ဖွင့်နေသည် — " + label;
           setSongPreviewBtn(true);
         }
@@ -4410,12 +4426,18 @@ const ANIMATION_MODES = [
           reader.readAsDataURL(file);
         });
 
-        // Volume sliders & Preview Mix
+        // Volume sliders & Preview Mix — sliders apply live while audio plays
         document.getElementById("inp-music-vol").addEventListener("input", (e) => {
           document.getElementById("val-music-vol").textContent = e.target.value + "%";
+          const v = Number(e.target.value) / 100;
+          AudioEngine.setVolumes(v, null);
+          if (songPreviewAudio) songPreviewAudio.volume = v;
+          if (currentInvite && currentInvite.audio) currentInvite.audio.musicVolume = Number(e.target.value);
         });
         document.getElementById("inp-mc-vol").addEventListener("input", (e) => {
           document.getElementById("val-mc-vol").textContent = e.target.value + "%";
+          AudioEngine.setVolumes(null, Number(e.target.value) / 100);
+          if (currentInvite && currentInvite.audio) currentInvite.audio.mcVolume = Number(e.target.value);
         });
 
         document.getElementById("btn-preview-mix").addEventListener("click", () => {

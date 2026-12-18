@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgyi-invite-pwa-v13';
+const CACHE_NAME = 'rgyi-invite-pwa-v14';
 const APP_SHELL = [
   './',
   './index.html',

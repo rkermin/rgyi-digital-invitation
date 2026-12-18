@@ -230,6 +230,12 @@
 
     
     
+
+    .pat-goldfloral{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23f5d07a' stroke-opacity='0.35' stroke-width='1.4'%3E%3Ccircle cx='35' cy='35' r='14'/%3E%3Ccircle cx='35' cy='18' r='9'/%3E%3Ccircle cx='35' cy='52' r='9'/%3E%3Ccircle cx='18' cy='35' r='9'/%3E%3Ccircle cx='52' cy='35' r='9'/%3E%3Cpath d='M85 115 Q105 85 130 110 Q105 130 85 115Z'/%3E%3Cpath d='M100 30 q12 12 0 24 q-12-12 0-24'/%3E%3C/g%3E%3C/svg%3E");background-size:140px 140px}
+    .pat-royal{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.22'%3E%3Cpath d='M45 8 L82 45 L45 82 L8 45Z'/%3E%3Cpath d='M45 24 L66 45 L45 66 L24 45Z'/%3E%3Ccircle cx='45' cy='45' r='5'/%3E%3C/g%3E%3C/svg%3E");background-size:90px 90px}
+    .pat-minimal{background-image:linear-gradient(rgba(255,255,255,0.10) 1px,transparent 1px);background-size:100% 56px}
+    .pat-kanote{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='none' stroke='%23f5d07a' stroke-opacity='0.32' stroke-width='1.6'%3E%3Cpath d='M20 90 Q10 55 40 50 Q65 46 60 25 Q56 8 40 14 Q28 19 34 32'/%3E%3Cpath d='M90 20 Q100 55 70 60 Q45 64 50 85 Q54 102 70 96 Q82 91 76 78'/%3E%3C/g%3E%3C/svg%3E");background-size:110px 110px}
+
 /* Hide scrollbar on horizontal tab bars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -911,6 +917,8 @@
                 <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်
               </button>
               
+              <button id="btn-free-mc-voice" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Free AI အသံဖွင့်မည်</button>
+              <button id="btn-stop-mc-voice" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-semibold">ရပ်မည်</button>
               <button id="btn-record-mc" type="button" class="px-3.5 py-2 rounded-xl gold-gradient text-slate-950 font-bold text-xs">အသံသွင်းမည်</button>
               <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> MC အသံဖိုင်တင်မည်
@@ -1744,7 +1752,7 @@ const ANIMATION_MODES = [
         { id: "slide", name: "Luxury Sleeve", mm: "ကတ်ဆွဲထုတ်ပုံစံ", icon: "arrow-up-from-line" }
       ];
 
-      const DESIGN_STYLES = ["All", "Traditional", "Floral", "Luxury", "Modern", "Classic"];
+      const DESIGN_STYLES = ["All", "Premium", "Traditional", "Floral", "Luxury", "Modern", "Classic"];
 
       function build200Designs() {
         const categories = {
@@ -1817,6 +1825,21 @@ const ANIMATION_MODES = [
               emblem: cfg.emblem
             });
           }
+        });
+
+        // Premium free designs (CSS/SVG, no API key): gold floral, royal, minimal, Myanmar kanote
+        const premiumSets=[
+          {name:"ရွှေပန်းချီ Gold Floral",pattern:"pat-goldfloral",pal:["#2a0a12","#5c1230","#f5d07a"]},
+          {name:"နန်းတော် Royal Palace",pattern:"pat-royal",pal:["#0a1230","#1d2f6e","#f3d27a"]},
+          {name:"ရိုးရှင်း Modern Minimal",pattern:"pat-minimal",pal:["#111827","#374151","#f9fafb"]},
+          {name:"ကနုတ် Myanmar Kanote",pattern:"pat-kanote",pal:["#2e1a05","#6b3e0d","#fde68a"]},
+          {name:"ပုလဲရွှေ Pearl Gold",pattern:"pat-goldfloral",pal:["#3d2c10","#8a6a25","#fff7d6"]},
+          {name:"ပတ္တမြားနန်း Ruby Royal",pattern:"pat-royal",pal:["#38060f","#7a1226","#ffd9a0"]},
+          {name:"စိမ်းလန်း Emerald Minimal",pattern:"pat-minimal",pal:["#06231c","#0f4a3a","#a7f3d0"]},
+          {name:"ပုဂံရွှေ Bagan Kanote",pattern:"pat-kanote",pal:["#331407","#7c3a10","#fed7aa"]}
+        ];
+        Object.keys(categories).forEach(cat=>{
+          premiumSets.forEach((p,i)=>list.push({id:cat+"_p"+(i+1),category:cat,style:"Premium",pattern:p.pattern,name:p.name,bg1:p.pal[0],bg2:p.pal[1],accent:p.pal[2],emblem:categories[cat].emblem}));
         });
         return list;
       }
@@ -2207,10 +2230,13 @@ const ANIMATION_MODES = [
             this.mcAudioEl.muted = false;
             this.mcAudioEl.volume = mcVol;
             this.mcAudioEl.play().catch(() => {});
+          } else if (audioCfg.mcScript) {
+            playFreeMcVoice(audioCfg.mcScript, mcVol);
           }
         },
 
         replayMc() {
+          if (this.lastAudioCfg && !this.lastAudioCfg.mcAudioDataUrl && this.lastAudioCfg.mcScript) { this.isMuted=false; playFreeMcVoice(this.lastAudioCfg.mcScript, this.mcVol!=null?this.mcVol:0.95); return; }
           if (!this.lastAudioCfg || !this.lastAudioCfg.mcAudioDataUrl) return;
           this.isMuted = false;
           if (!this.mcAudioEl) {
@@ -2239,6 +2265,7 @@ const ANIMATION_MODES = [
           if (this.mcAudioEl) {
             this.mcAudioEl.muted = this.isMuted;
           }
+          if (this.isMuted) stopFreeMcVoice();
           if (this.musicGain && this.ctx) {
             if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
             this.musicGain.gain.setValueAtTime(this.isMuted ? 0 : 1, this.ctx.currentTime);
@@ -2494,6 +2521,27 @@ const ANIMATION_MODES = [
           binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
         }
         return "data:audio/wav;base64," + btoa(binary);
+      }
+
+
+      // Free no-key MC voice: Google Translate TTS (Burmese) + speechSynthesis fallback
+      let freeTtsAudio=null, freeTtsStopped=false;
+      function freeTtsChunks(text){const parts=[];let cur="";text.replace(/\s+/g," ").split(/(?<=[။.!?])\s*/).forEach(seg=>{if((cur+" "+seg).trim().length>180){if(cur)parts.push(cur.trim());cur=seg;}else cur=(cur+" "+seg).trim();});if(cur)parts.push(cur.trim());return parts.flatMap(p=>p.length<=200?[p]:p.match(/.{1,180}(\s|$)/g)||[p]);}
+      function stopFreeMcVoice(){freeTtsStopped=true;if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();}
+      function speakFallback(text,vol){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.volume=vol!=null?vol:0.95;const v=speechSynthesis.getVoices().find(x=>/my|burmese/i.test(x.lang+" "+x.name));if(v)u.voice=v;speechSynthesis.speak(u);}
+      function playFreeMcVoice(text,vol){
+        stopFreeMcVoice();freeTtsStopped=false;
+        const chunks=freeTtsChunks((text||"").trim());if(!chunks.length)return;
+        let i=0;
+        const next=()=>{
+          if(freeTtsStopped||i>=chunks.length)return;
+          const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=my&q="+encodeURIComponent(chunks[i]));
+          freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
+          a.onended=()=>{i++;next();};
+          a.onerror=()=>{speakFallback(chunks.slice(i).join(" "),vol);};
+          a.play().catch(()=>{speakFallback(chunks.slice(i).join(" "),vol);});
+        };
+        next();
       }
 
       async function generateGeminiMcVoice() {
@@ -4576,6 +4624,8 @@ const ANIMATION_MODES = [
         });
 
         // Gemini AI MC buttons
+        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;playFreeMcVoice(t,0.95);showToast("Free AI MC အသံ ဖွင့်နေပြီ။ Guest ဖွင့်ရင်လည်း အလိုအလျောက် ကြေညာမယ်။","success");});
+        document.getElementById("btn-stop-mc-voice")?.addEventListener("click",stopFreeMcVoice);
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
         let mcRecorder=null, mcChunks=[];
         document.getElementById("btn-record-mc").addEventListener("click", async (e)=>{

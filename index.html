@@ -236,6 +236,18 @@
     .pat-minimal{background-image:linear-gradient(rgba(255,255,255,0.10) 1px,transparent 1px);background-size:100% 56px}
     .pat-kanote{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='none' stroke='%23f5d07a' stroke-opacity='0.32' stroke-width='1.6'%3E%3Cpath d='M20 90 Q10 55 40 50 Q65 46 60 25 Q56 8 40 14 Q28 19 34 32'/%3E%3Cpath d='M90 20 Q100 55 70 60 Q45 64 50 85 Q54 102 70 96 Q82 91 76 78'/%3E%3C/g%3E%3C/svg%3E");background-size:110px 110px}
 
+
+    .pat-sakura{background-image:radial-gradient(circle at 20% 30%,rgba(255,182,213,.5) 0 8px,transparent 9px),radial-gradient(circle at 80% 70%,rgba(255,240,246,.55) 0 6px,transparent 7px),radial-gradient(circle at 60% 15%,rgba(244,114,182,.35) 0 5px,transparent 6px);background-size:120px 120px}
+    .pat-stars{background-image:radial-gradient(rgba(255,255,255,.9) 1px,transparent 1.5px),radial-gradient(rgba(147,197,253,.8) 1px,transparent 1.5px);background-size:46px 46px,74px 74px;background-position:0 0,23px 31px}
+    .pat-pearl{background-image:radial-gradient(circle at 30% 30%,rgba(255,255,255,.85),rgba(255,255,255,0) 42%),radial-gradient(circle at 75% 75%,rgba(253,224,171,.7),transparent 45%);background-size:150px 150px}
+    .pat-sunset{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 2px,transparent 2px 26px),radial-gradient(circle at 50% 78%,rgba(255,214,165,.75),transparent 34%)}
+    .pat-lavender{background-image:radial-gradient(ellipse at 25% 20%,rgba(221,214,254,.55),transparent 45%),radial-gradient(ellipse at 80% 85%,rgba(167,139,250,.45),transparent 48%);background-size:170px 170px}
+    .pat-velvet{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 14px,rgba(255,255,255,.05) 14px 28px)}
+    .pat-ocean{background-image:radial-gradient(ellipse at 20% 90%,rgba(125,211,252,.5),transparent 50%),radial-gradient(ellipse at 85% 10%,rgba(204,251,241,.45),transparent 45%);background-size:180px 180px}
+    .pat-amber{background-image:radial-gradient(circle at 70% 25%,rgba(251,191,36,.55),transparent 38%),repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 18px)}
+    .pat-lotus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130' viewBox='0 0 130 130'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.35' stroke-width='1.5'%3E%3Cpath d='M65 30 Q80 55 65 80 Q50 55 65 30Z'/%3E%3Cpath d='M30 55 Q55 60 65 80 Q40 82 30 55Z'/%3E%3Cpath d='M100 55 Q75 60 65 80 Q90 82 100 55Z'/%3E%3C/g%3E%3C/svg%3E");background-size:130px 130px}
+    .pat-whitegold{background-image:linear-gradient(135deg,rgba(212,175,55,.20) 0 1px,transparent 1px 34px),linear-gradient(45deg,rgba(212,175,55,.14) 0 1px,transparent 1px 34px)}
+
 /* Hide scrollbar on horizontal tab bars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -502,6 +514,43 @@
             <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
               <div id="size-meter-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 2%;"></div>
             </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Free / Premium Plan -->
+      <div id="plan-card" class="mb-5 glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/30">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-amber-300 flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4"></i> Free / Premium Plan</h2>
+          <span id="plan-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-200">Free</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
+            <div class="font-bold text-slate-200 mb-1">Free</div>
+            <div class="text-slate-400">အခြေခံ ဒီဇိုင်းများ · R Gyi-Digital Agency watermark + ဆက်သွယ်ရန် CTA ပါမည်</div>
+          </div>
+          <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3">
+            <div class="font-bold text-amber-200 mb-1">👑 Premium</div>
+            <div class="text-slate-300">Watermark မပါ · ဒီဇိုင်းအားလုံး · AI Design + AI MC အသံ အပြည့် · ကိုယ်ပိုင် Logo/Ad ပုံ တင်နိုင်သည်</div>
+          </div>
+        </div>
+        <div id="plan-upgrade-box" class="mt-3 flex flex-col sm:flex-row gap-2">
+          <input id="inp-premium-code" type="text" placeholder="Premium Code (RGYI-INV-XXXXXX-XX)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase outline-none focus:border-amber-400" />
+          <button id="btn-unlock-premium" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Premium ဖွင့်မည်</button>
+          <a href="https://t.me/rgyi_digital_agency_bot" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs text-center">Telegram မှ ဝယ်ရန်</a>
+        </div>
+        <div id="plan-logo-box" class="mt-3 rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <img id="plan-logo-preview" alt="Custom logo" class="hidden w-14 h-14 rounded-xl object-contain bg-white/95 p-1 border border-amber-400/40" />
+            <div class="flex-1 min-w-[180px]">
+              <div class="text-xs font-bold text-slate-200">ကိုယ်ပိုင် Logo / Ad ပုံ <span class="text-amber-300">(Premium)</span></div>
+              <div id="plan-logo-note" class="text-[11px] text-slate-400 mt-0.5">Premium မှာ R Gyi watermark အစား ကိုယ့် Logo ပြပါမယ်။</div>
+            </div>
+            <label id="plan-logo-label" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/30 text-amber-200 text-xs font-semibold cursor-pointer">Logo တင်မည်
+              <input id="inp-custom-logo" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btn-remove-logo" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-semibold">ဖျက်မည်</button>
           </div>
         </div>
       </div>
@@ -790,7 +839,7 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
               <h2 class="text-sm font-bold text-amber-300 flex items-center gap-2">
-                <i data-lucide="palette" class="w-4 h-4"></i> ဖိတ်စာကတ် ဒီဇိုင်း ၂၀၀ (လက်ရှိပွဲအမျိုးအစားအတွက် ၅၀ မျိုး)
+                <i data-lucide="palette" class="w-4 h-4"></i> ဖိတ်စာကတ် ဒီဇိုင်း ၂၉၆ (Premium အသစ် အပါအဝင်)
               </h2>
               <p class="text-xs text-slate-400 mt-0.5">Style Filter သို့မဟုတ် Search ဖြင့် ရွေးချယ်နိုင်ပါသည်။</p>
             </div>
@@ -800,16 +849,30 @@
                 <input id="design-search-input" type="text" placeholder="ဒီဇိုင်းရှာရန်..." class="pl-8 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white w-44 outline-none focus:border-amber-400" />
               </div>
               <select id="design-category-filter" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
-                <option value="current">လက်ရှိပွဲအမျိုးအစား (50)</option>
-                <option value="all">အားလုံးကြည့်မည် (200)</option>
-                <option value="wedding">Wedding (50)</option>
-                <option value="donation">Donation (50)</option>
-                <option value="birthday">Birthday (50)</option>
-                <option value="funeral">Funeral (50)</option>
+                <option value="current">လက်ရှိပွဲအမျိုးအစား (74)</option>
+                <option value="all">အားလုံးကြည့်မည် (296)</option>
+                <option value="wedding">Wedding (74)</option>
+                <option value="donation">Donation (74)</option>
+                <option value="birthday">Birthday (74)</option>
+                <option value="funeral">Funeral (74)</option>
               </select>
             </div>
           </div>
 
+
+          <div id="design-live-preview" class="relative rounded-3xl overflow-hidden border-2 border-amber-300/60 aspect-[16/10] sm:aspect-[16/7] mb-4 flex items-center justify-center text-center">
+            <div id="design-live-pattern" class="absolute inset-0 pointer-events-none"></div>
+            <div class="relative z-10 px-4">
+              <div id="design-live-emblem" class="text-3xl mb-1">💍</div>
+              <div id="design-live-name" class="font-bold text-lg">Design Preview</div>
+              <div id="design-live-names" class="text-sm opacity-90 mt-1"></div>
+              <div class="text-[11px] opacity-75 mt-1">ရွေးလိုက်တာနဲ့ ဒီမှာ တန်းပြောင်းပါမယ်</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <button type="button" id="btn-ai-design" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">✨ AI Design ထုတ်မည် (Premium)</button>
+            <span id="ai-design-status" class="text-xs text-slate-400">Premium: AI နဲ့ နောက်ခံပုံ အသစ်ထုတ်ပေးပါမယ်</span>
+          </div>
           <div id="design-style-filters" class="flex flex-wrap gap-1.5 mb-4"></div>
 
           <div id="design-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-[560px] overflow-y-auto pr-1"></div>
@@ -1071,6 +1134,22 @@
           </div>
         </div>
 
+
+        <!-- Premium Controls (Owner) -->
+        <div class="glass-card rounded-2xl p-5 space-y-3 mb-5">
+          <h2 class="text-sm font-bold text-amber-300 flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4"></i> Premium စီမံရန် (Owner)</h2>
+          <label class="flex items-center justify-between gap-3 rounded-2xl bg-slate-900/70 border border-slate-800 p-3 cursor-pointer">
+            <span class="text-xs text-slate-200">Free ပုံစံ စမ်းကြည့်မည် (Watermark + Lock များ)<span class="block text-[11px] text-slate-400 mt-0.5">ပိတ်ထားရင် Owner အကောင့်က Premium အပြည့်ရပါတယ်။</span></span>
+            <input id="inp-admin-preview-free" type="checkbox" class="w-5 h-5 accent-amber-400 shrink-0" />
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button id="btn-gen-premium-code" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Premium Code ထုတ်မည်</button>
+            <input id="out-premium-code" type="text" readonly placeholder="ထုတ်ထားတဲ့ Code ဒီမှာပေါ်မယ်" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-amber-200 font-mono" />
+            <button id="btn-copy-premium-code" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-semibold text-xs">Copy</button>
+          </div>
+          <p class="text-[11px] text-slate-400">Code ကို ဝယ်သူ့ဆီ ပို့ပေးပါ။ ဝယ်သူက Studio ထိပ်က Premium Code နေရာမှာ ထည့်ဖွင့်ရပါမယ်။</p>
+        </div>
+
         <!-- Reseller List -->
         <div class="glass-card rounded-2xl p-5">
           <h3 class="text-sm font-bold text-amber-300 mb-3">Reseller အကောင့်များ စီမံခန့်ခွဲရန် (Single-Device Lock &amp; Expiry)</h3>
@@ -1173,10 +1252,23 @@
               <i data-lucide="mail-open" class="w-4 h-4"></i>
               <span>ဖိတ်စာဖွင့်ကြည့်ရန်</span>
             </button>
-            <div class="text-[10px] opacity-75">R Gyi-Digital Invitation</div>
+            <div id="cover-brand" class="text-[10px] opacity-75">R Gyi-Digital Agency</div>
           </div>
         </div>
       </div>
+    </div>
+
+
+    <!-- Free watermark / Premium custom logo -->
+    <div id="guest-brand-badge" class="hidden fixed bottom-4 left-4 z-[700] max-w-[240px]">
+      <a id="guest-brand-link" href="https://t.me/rgyi_digital_agency_bot" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl bg-slate-950/85 border border-amber-400/45 shadow-xl backdrop-blur-md px-3 py-2">
+        <img id="guest-brand-logo" alt="Logo" class="hidden w-10 h-10 rounded-xl object-contain bg-white/95 p-0.5 shrink-0" />
+        <span id="guest-brand-mark" class="w-9 h-9 rounded-xl gold-gradient text-slate-950 font-black text-sm flex items-center justify-center shrink-0">R</span>
+        <span class="min-w-0">
+          <span id="guest-brand-name" class="block text-[11px] font-bold text-amber-200 leading-tight truncate">R Gyi-Digital Agency</span>
+          <span id="guest-brand-cta" class="block text-[10px] text-slate-300 leading-tight mt-0.5">Premium ဖိတ်စာ မှာယူရန် ဆက်သွယ်ပါ</span>
+        </span>
+      </a>
     </div>
 
     <!-- Guest Floating Control: Minimal Corner Mute/Unmute Toggle ONLY -->
@@ -1317,11 +1409,13 @@
         </div>
 
         <!-- Creator / Reseller Promo Footer Card -->
-        <div class="glass-card rounded-3xl p-5 text-center border border-amber-400/25">
+        <div id="guest-promo-card" class="glass-card rounded-3xl p-5 text-center border border-amber-400/25">
           <div class="text-[10px] uppercase tracking-widest text-slate-400 mb-1">Powered by</div>
           <div id="guest-promo-name" class="text-sm font-bold gold-text">R Gyi-Digital Invitation</div>
           <div id="guest-promo-phone" class="text-xs text-amber-200 mt-1">Phone: 09796992811</div>
           <div id="guest-promo-address" class="text-[11px] text-slate-400 mt-0.5">Myanmar • Digital E-Invitation Service</div>
+          <img id="guest-promo-logo" alt="Logo" class="hidden w-20 h-20 mx-auto mt-3 rounded-2xl object-contain bg-white/95 p-1 border border-amber-400/40" />
+          <a id="guest-promo-cta" href="https://t.me/rgyi_digital_agency_bot" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Telegram မှ ဆက်သွယ်ရန်</a>
         </div>
       </div>
     </div>
@@ -1375,7 +1469,10 @@
         RESELLERS: "rgyi_resellers_v3",
         INVITES: "rgyi_invites_local_v3",
         PROMOS: "rgyi_promos_v3",
-        RSVPS: "rgyi_rsvps_local_v3"
+        RSVPS: "rgyi_rsvps_local_v3",
+        PREMIUM: "rgyi_invite_premium_v1",
+        ADMIN_PREVIEW_FREE: "rgyi_invite_admin_preview_free_v1",
+        CUSTOM_LOGO: "rgyi_invite_custom_logo_v1"
       };
 
       /* =========================================================
@@ -1419,6 +1516,131 @@
           out += chars.charAt(Math.floor(Math.random() * chars.length));
         }
         return out;
+      }
+
+
+      /* =========================================================
+       * 2b. FREE / PREMIUM PLAN
+       * Free: basic designs + R Gyi watermark/CTA, AI locked.
+       * Premium: no watermark, all designs, AI full, own logo.
+       * Client-side gate only (code checksum) — not server DRM.
+       * ========================================================= */
+      const PREMIUM_CONTACT_URL = "https://t.me/rgyi_digital_agency_bot";
+      function isOwnerAccount() {
+        try {
+          return !!(currentUser && currentUser.role === "master" &&
+            String(currentUser.username || "").toLowerCase() === "rgyi");
+        } catch (e) { return false; }
+      }
+      function getPremiumState() { return lsGet(LS_KEYS.PREMIUM, { unlocked: false }); }
+      function isPremiumAccount() {
+        if (isOwnerAccount()) return !lsGet(LS_KEYS.ADMIN_PREVIEW_FREE, false);
+        return !!getPremiumState().unlocked;
+      }
+      function inviteIsPremium(inv) { return !!(inv && inv.plan === "premium"); }
+      const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      function premiumCodeChecksum(body) {
+        let sum = 7;
+        for (let i = 0; i < body.length; i++) sum += (CODE_ALPHABET.indexOf(body[i]) + 3) * (i + 5);
+        return CODE_ALPHABET[sum % 31] + CODE_ALPHABET[Math.floor(sum / 31) % 31];
+      }
+      function generatePremiumCode() {
+        let body = "";
+        const buf = new Uint8Array(6);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+        else for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 256);
+        for (let i = 0; i < 6; i++) body += CODE_ALPHABET[buf[i] % 31];
+        return "RGYI-INV-" + body + "-" + premiumCodeChecksum(body);
+      }
+      function isValidPremiumCode(code) {
+        const m = /^RGYI-INV-([A-HJ-KM-NP-Z2-9]{6})-([A-HJ-KM-NP-Z2-9]{2})$/.exec(String(code || "").trim().toUpperCase());
+        return !!m && premiumCodeChecksum(m[1]) === m[2];
+      }
+      function showUpgrade(feature) {
+        showToast("👑 " + feature + " က Premium feature ပါ။ Premium Code ထည့်ပါ (သို့) Telegram မှ ဝယ်ယူပါ။", "warn");
+        const card = document.getElementById("plan-card");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        const inp = document.getElementById("inp-premium-code");
+        if (inp && !isPremiumAccount()) setTimeout(() => inp.focus(), 450);
+      }
+      function basicDesignFor(cat) {
+        return DESIGNS_200.find(d => d.category === cat && d.style !== "Premium") || DESIGNS_200[0];
+      }
+      function enforcePlanLimits() {
+        if (!currentInvite) return;
+        currentInvite.plan = isPremiumAccount() ? "premium" : "free";
+        if (currentInvite.plan === "free") {
+          const d = DESIGNS_200.find(x => x.id === currentInvite.designId);
+          if (!d || d.style === "Premium") currentInvite.designId = basicDesignFor(currentInvite.eventType).id;
+          if (currentInvite.backgroundMode === "ai") currentInvite.backgroundMode = "design";
+        } else if (!currentInvite.customLogoDataUrl) {
+          const savedLogo = lsGet(LS_KEYS.CUSTOM_LOGO, "");
+          if (savedLogo) currentInvite.customLogoDataUrl = savedLogo;
+        }
+      }
+      function renderPlanUI() {
+        const premium = isPremiumAccount();
+        const badge = document.getElementById("plan-badge");
+        if (badge) {
+          badge.textContent = premium ? "👑 Premium" : "Free";
+          badge.className = "px-3 py-1 rounded-full text-[11px] font-bold " +
+            (premium ? "gold-gradient text-slate-950" : "bg-slate-800 text-slate-200");
+        }
+        const up = document.getElementById("plan-upgrade-box");
+        if (up) up.classList.toggle("hidden", premium);
+        const aiBtn = document.getElementById("btn-ai-design");
+        if (aiBtn && !aiBtn.disabled) aiBtn.textContent = premium ? "✨ AI Design ထုတ်မည်" : "🔒 AI Design (Premium)";
+        const mcBtn = document.getElementById("btn-free-mc-voice");
+        if (mcBtn) mcBtn.textContent = premium ? "AI MC အသံဖွင့်မည်" : "🔒 AI MC အသံ (Premium)";
+        const scBtn = document.getElementById("btn-gen-mc-script");
+        if (scBtn && !scBtn.disabled) scBtn.innerHTML = premium
+          ? '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်'
+          : '🔒 AI MC Script (Premium)';
+        const logo = (currentInvite && currentInvite.customLogoDataUrl) || lsGet(LS_KEYS.CUSTOM_LOGO, "");
+        const prev = document.getElementById("plan-logo-preview");
+        if (prev) { prev.src = logo || ""; prev.classList.toggle("hidden", !logo); }
+        const rm = document.getElementById("btn-remove-logo");
+        if (rm) rm.classList.toggle("hidden", !logo);
+        const note = document.getElementById("plan-logo-note");
+        if (note) note.textContent = premium
+          ? (logo ? "Guest ဖိတ်စာမှာ ကိုယ့် Logo ပြနေပါမယ် (R Gyi watermark မပါ)။" : "Logo တင်လိုက်ရင် Guest ဖိတ်စာမှာ R Gyi watermark အစား ပြပါမယ်။")
+          : "Premium ဖွင့်ပြီးမှ ကိုယ်ပိုင် Logo တင်နိုင်ပါမယ်။";
+        const lbl = document.getElementById("plan-logo-label");
+        if (lbl) lbl.classList.toggle("opacity-50", !premium);
+        const tog = document.getElementById("inp-admin-preview-free");
+        if (tog) tog.checked = !!lsGet(LS_KEYS.ADMIN_PREVIEW_FREE, false);
+        refreshIcons();
+      }
+      function renderGuestBrand(inv) {
+        const badge = document.getElementById("guest-brand-badge");
+        const promoCard = document.getElementById("guest-promo-card");
+        const coverBrand = document.getElementById("cover-brand");
+        if (!badge || !inv) return;
+        const premium = inviteIsPremium(inv);
+        const logo = premium ? (inv.customLogoDataUrl || "") : "";
+        const img = document.getElementById("guest-brand-logo");
+        const mark = document.getElementById("guest-brand-mark");
+        const name = document.getElementById("guest-brand-name");
+        const cta = document.getElementById("guest-brand-cta");
+        const link = document.getElementById("guest-brand-link");
+        if (premium && !logo) {
+          badge.classList.add("hidden");
+          if (promoCard) promoCard.classList.add("hidden");
+          if (coverBrand) coverBrand.classList.add("hidden");
+          return;
+        }
+        badge.classList.remove("hidden");
+        if (promoCard) promoCard.classList.remove("hidden");
+        if (coverBrand) coverBrand.classList.toggle("hidden", premium);
+        if (img) { img.src = logo || ""; img.classList.toggle("hidden", !logo); }
+        if (mark) mark.classList.toggle("hidden", !!logo);
+        if (name) name.textContent = premium ? ((inv.promo && inv.promo.name) || "Premium Invitation") : "R Gyi-Digital Agency";
+        if (cta) cta.textContent = premium ? "ကိုယ်ပိုင် Logo / Ad" : "Premium ဖိတ်စာ မှာယူရန် ဆက်သွယ်ပါ";
+        if (link) link.href = premium ? "#" : PREMIUM_CONTACT_URL;
+        const pLogo = document.getElementById("guest-promo-logo");
+        if (pLogo) { pLogo.src = logo || ""; pLogo.classList.toggle("hidden", !logo); }
+        const pCta = document.getElementById("guest-promo-cta");
+        if (pCta) pCta.classList.toggle("hidden", premium);
       }
 
       function escapeHtml(str) {
@@ -1758,7 +1980,7 @@ const ANIMATION_MODES = [
         { id: "slide", name: "Luxury Sleeve", mm: "ကတ်ဆွဲထုတ်ပုံစံ", icon: "arrow-up-from-line" }
       ];
 
-      const DESIGN_STYLES = ["All", "Premium", "Traditional", "Floral", "Luxury", "Modern", "Classic"];
+      const DESIGN_STYLES = ["Premium", "All", "Traditional", "Floral", "Luxury", "Modern", "Classic"];
 
       function build200Designs() {
         const categories = {
@@ -1846,6 +2068,28 @@ const ANIMATION_MODES = [
         ];
         Object.keys(categories).forEach(cat=>{
           premiumSets.forEach((p,i)=>list.push({id:cat+"_p"+(i+1),category:cat,style:"Premium",pattern:p.pattern,name:p.name,bg1:p.pal[0],bg2:p.pal[1],accent:p.pal[2],emblem:categories[cat].emblem}));
+        });
+
+        const premiumSets2=[
+          {name:"Royal Gold ရွှေနန်း",pattern:"pat-royal",pal:["#1a1205","#7a5510","#ffe9a8"],emblem:"👑"},
+          {name:"Sakura Pink ဆာကူရာ",pattern:"pat-sakura",pal:["#4a1030","#c2567f","#fff0f6"],emblem:"🌸"},
+          {name:"Emerald Luxury မြစိမ်း",pattern:"pat-royal",pal:["#022c22","#047857","#d1fae5"],emblem:"💎"},
+          {name:"Midnight Navy ညသန်းခေါင်",pattern:"pat-stars",pal:["#020617","#1e3a8a","#dbeafe"],emblem:"🌙"},
+          {name:"Rose Pearl နှင်းဆီပုလဲ",pattern:"pat-pearl",pal:["#500f2e","#b45a7d","#ffe4ec"],emblem:"🌹"},
+          {name:"Bagan Sunset ပုဂံနေဝင်",pattern:"pat-sunset",pal:["#431407","#c2410c","#ffedd5"],emblem:"🌅"},
+          {name:"Kanote Gold ကနုတ်ရွှေ",pattern:"pat-kanote",pal:["#241203","#92580a","#fef3c7"],emblem:"✨"},
+          {name:"Minimal White အဖြူရိုးရှင်း",pattern:"pat-whitegold",pal:["#f8f5ee","#e7ddc8","#8a6a25"],emblem:"🤍"},
+          {name:"Lavender Dream လာဗင်ဒါ",pattern:"pat-lavender",pal:["#2e1065","#7c5cbf","#ede9fe"],emblem:"💜"},
+          {name:"Ruby Velvet ပတ္တမြားကတ္တီပါ",pattern:"pat-velvet",pal:["#2b0208","#881337","#ffe4e6"],emblem:"♦️"},
+          {name:"Ocean Pearl ပင်လယ်ပုလဲ",pattern:"pat-ocean",pal:["#082f49","#0e7490","#ecfeff"],emblem:"🐚"},
+          {name:"Autumn Amber ဆောင်းဦးပယင်း",pattern:"pat-amber",pal:["#331b02","#b45309","#fef3c7"],emblem:"🍂"},
+          {name:"White Lotus ကြာဖြူ (လေးစား)",pattern:"pat-lotus",pal:["#111827","#374151","#f9fafb"],emblem:"🪷"},
+          {name:"Golden Lotus ရွှေကြာ (အလှူ)",pattern:"pat-lotus",pal:["#2a1802","#92600a","#fef9c3"],emblem:"🪷"},
+          {name:"Silver Calm ငွေငြိမ်း (လေးစား)",pattern:"pat-stars",pal:["#0b1220","#334155","#e2e8f0"],emblem:"🕯️"},
+          {name:"Dawn Blessing အရုဏ်မင်္ဂလာ",pattern:"pat-sunset",pal:["#3b1d02","#d97706","#fff7ed"],emblem:"☀️"}
+        ];
+        Object.keys(categories).forEach(cat=>{
+          premiumSets2.forEach((p,i)=>list.push({id:cat+"_q"+(i+1),category:cat,style:"Premium",pattern:p.pattern,name:p.name,bg1:p.pal[0],bg2:p.pal[1],accent:p.pal[2],emblem:p.emblem,isNew:true}));
         });
         return list;
       }
@@ -1956,7 +2200,7 @@ const ANIMATION_MODES = [
       let currentUser = null; // { username, role: 'master'|'reseller', shopName }
       let currentInvite = null;
       let isPreviewMode = false;
-      let activeDesignStyle = "All";
+      let activeDesignStyle = "Premium";
       let activeDesignCategoryFilter = "current";
       let countdownTimer = null;
       let heroSlideshowTimer = null;
@@ -1973,6 +2217,8 @@ const ANIMATION_MODES = [
           owner: ownerUsername || "rgyi",
           eventType: "wedding",
           designId: "wedding_01",
+          plan: isPremiumAccount() ? "premium" : "free",
+          customLogoDataUrl: isPremiumAccount() ? lsGet(LS_KEYS.CUSTOM_LOGO, "") : "",
           backgroundMode: "design",
           animation: "envelope",
           title: SUBTYPE_PRESETS.wedding[0].title,
@@ -2236,13 +2482,13 @@ const ANIMATION_MODES = [
             this.mcAudioEl.muted = false;
             this.mcAudioEl.volume = mcVol;
             this.mcAudioEl.play().catch(() => {});
-          } else if (audioCfg.mcScript) {
+          } else if (audioCfg.mcScript && (inviteIsPremium(activeGuestInvite) || (currentInvite && audioCfg === currentInvite.audio && isPremiumAccount()))) {
             playFreeMcVoice(audioCfg.mcScript, mcVol, audioCfg.mcVoice);
           }
         },
 
         replayMc() {
-          if (this.lastAudioCfg && !this.lastAudioCfg.mcAudioDataUrl && this.lastAudioCfg.mcScript) { this.isMuted=false; playFreeMcVoice(this.lastAudioCfg.mcScript, this.mcVol!=null?this.mcVol:0.95, this.lastAudioCfg.mcVoice); return; }
+          if (this.lastAudioCfg && !this.lastAudioCfg.mcAudioDataUrl && this.lastAudioCfg.mcScript && (inviteIsPremium(activeGuestInvite) || isPremiumAccount())) { this.isMuted=false; playFreeMcVoice(this.lastAudioCfg.mcScript, this.mcVol!=null?this.mcVol:0.95, this.lastAudioCfg.mcVoice); return; }
           if (!this.lastAudioCfg || !this.lastAudioCfg.mcAudioDataUrl) return;
           this.isMuted = false;
           if (!this.mcAudioEl) {
@@ -2423,6 +2669,13 @@ const ANIMATION_MODES = [
 
       async function generateGeminiMcScript() {
         syncFormToState();
+        if (!isPremiumAccount()) {
+          currentInvite.audio.mcScript = buildLocalFallbackMcScript(currentInvite);
+          document.getElementById("inp-mc-script").value = currentInvite.audio.mcScript;
+          showUpgrade("AI MC Script (Free မှာ အခြေခံ Script ဖြည့်ပေးထားပါတယ်)");
+          updateSizeMeter();
+          return;
+        }
         const btn = document.getElementById("btn-gen-mc-script");
         btn.disabled = true;
         btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> AI ရေးသားနေသည်...';
@@ -2871,8 +3124,11 @@ const ANIMATION_MODES = [
         document.getElementById("inp-mc-loop").checked = !!a.mcLoop;
         updateMcAudioStatusUI();
 
+        enforcePlanLimits();
+        if (!isPremiumAccount() && activeDesignStyle === "Premium") activeDesignStyle = "All";
         renderGalleryPreview();
         updateSizeMeter();
+        renderPlanUI();
       }
 
       function sanitizeLinkId(raw) {
@@ -2953,6 +3209,7 @@ const ANIMATION_MODES = [
         if (currentUser) {
           inv.promo = getPromoForUser(currentUser.username);
         }
+        enforcePlanLimits();
         inv.updatedAt = Date.now();
       }
 
@@ -3111,7 +3368,11 @@ const ANIMATION_MODES = [
         const mode = inv.backgroundMode || "design";
         const coverImg = COVER_IMGS[inv.eventType] || COVER_IMGS.wedding;
         layer.className = "fixed inset-0 z-0 pointer-events-none";
-        if (mode === "dark") {
+        if (mode === "ai" && inv.aiDesignUrl) {
+          layer.style.background = "linear-gradient(180deg, rgba(5,9,20,0.45), rgba(5,9,20,0.72)), url(\"" + inv.aiDesignUrl + "\")";
+          layer.style.backgroundSize = "cover";
+          layer.style.backgroundPosition = "center";
+        } else if (mode === "dark") {
           layer.style.background = "linear-gradient(180deg, #070d1d, #0e1835 55%, #070d1d)";
         } else if (mode === "photo" && inv.photos && inv.photos.length) {
           layer.style.background = "linear-gradient(180deg, rgba(5,9,20,0.72), rgba(5,9,20,0.88)), url(\"" + inv.photos[0] + "\")";
@@ -3147,6 +3408,121 @@ const ANIMATION_MODES = [
         refreshIcons();
       }
 
+
+      function persistInviteDraft() {
+        try {
+          if (!currentInvite || !currentInvite.id) return;
+          const localMap = lsGet(LS_KEYS.INVITES, {});
+          localMap[currentInvite.id] = JSON.parse(JSON.stringify(currentInvite));
+          lsSet(LS_KEYS.INVITES, localMap);
+        } catch(e) {}
+      }
+      function renderDesignLivePreview(design) {
+        const box = document.getElementById("design-live-preview");
+        if (!box || !design) return;
+        if (currentInvite && currentInvite.backgroundMode === "ai" && currentInvite.aiDesignUrl) {
+          box.style.background = "linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.45)),url(\"" + currentInvite.aiDesignUrl + "\") center/cover";
+        } else {
+          box.style.background = "linear-gradient(145deg," + design.bg1 + "," + design.bg2 + ")";
+        }
+        box.style.borderColor = design.accent;
+        box.style.color = design.accent;
+        const pat = document.getElementById("design-live-pattern");
+        if (pat) pat.className = "absolute inset-0 pointer-events-none opacity-70 " + design.pattern;
+        const em = document.getElementById("design-live-emblem"); if (em) em.textContent = design.emblem;
+        const nm = document.getElementById("design-live-name"); if (nm) nm.textContent = design.name;
+        const ns = document.getElementById("design-live-names");
+        if (ns && currentInvite) ns.textContent = (currentInvite.title || "") + (getPrimaryNamesText(currentInvite) ? " • " + getPrimaryNamesText(currentInvite) : "");
+      }
+      function applyDesignToGuest(design) {
+        if (!design) return;
+        const inv = activeGuestInvite || currentInvite;
+        const coverCard = document.getElementById("guest-cover-card");
+        if (coverCard && inv) {
+          const coverImg = COVER_IMGS[inv.eventType] || COVER_IMGS.wedding;
+          if (inv.backgroundMode === "ai" && inv.aiDesignUrl) {
+            coverCard.style.backgroundImage = "linear-gradient(180deg," + design.bg1 + "55," + design.bg2 + "88),url(\"" + inv.aiDesignUrl + "\")";
+          } else {
+            coverCard.style.backgroundImage = "linear-gradient(160deg," + design.bg1 + "e8," + design.bg2 + "c9 60%," + design.bg1 + "e8),url(" + coverImg + ")";
+          }
+          coverCard.style.backgroundSize = "cover";
+          coverCard.style.backgroundPosition = "center";
+          coverCard.style.borderColor = design.accent;
+          coverCard.style.color = design.accent;
+        }
+        const pat = document.getElementById("cover-pattern-layer");
+        if (pat) pat.className = "absolute inset-0 pointer-events-none opacity-70 " + design.pattern;
+        const em = document.getElementById("cover-emblem"); if (em) em.textContent = design.emblem;
+        const tag = document.getElementById("cover-design-tag"); if (tag) tag.textContent = design.name;
+        const heroNames = document.getElementById("guest-hero-names"); if (heroNames) heroNames.style.color = design.accent;
+        const heroSub = document.getElementById("guest-hero-subtitle"); if (heroSub) heroSub.style.color = design.accent;
+        if (inv) applyGuestBackground(inv, design);
+      }
+      function applyDesign(design, silent) {
+        if (!currentInvite || !design) return;
+        if (design.style === "Premium" && !isPremiumAccount()) { if (!silent) showUpgrade("Premium ဒီဇိုင်း"); design = basicDesignFor(currentInvite.eventType); }
+        currentInvite.designId = design.id;
+        activeGuestInvite = currentInvite;
+        if (currentInvite.backgroundMode !== "ai") currentInvite.backgroundMode = "design";
+        renderBackgroundModeUI();
+        renderDesignLivePreview(design);
+        applyDesignToGuest(design);
+        persistInviteDraft();
+        renderDesignsCatalog();
+        if (!silent) showToast("ဒီဇိုင်း " + design.name + " ပြောင်းပြီးပါပြီ။", "success");
+      }
+      const AI_DESIGN_PROMPTS = {
+        wedding: "luxurious Myanmar wedding invitation background, gold floral ornaments, soft romantic light, elegant, no text, vertical",
+        donation: "Myanmar Buddhist donation ceremony invitation background, golden lotus, pagoda silhouette, warm sacred light, no text, vertical",
+        birthday: "joyful birthday invitation background, balloons confetti pastel gold, festive elegant, no text, vertical",
+        funeral: "respectful memorial invitation background, white lotus, soft candle light, calm grey gold, serene, no text, vertical"
+      };
+      function generateAiDesign() {
+        if (!currentInvite) return;
+        if (!isPremiumAccount()) { showUpgrade("AI Design"); return; }
+        const btn = document.getElementById("btn-ai-design");
+        const status = document.getElementById("ai-design-status");
+        const prompt = AI_DESIGN_PROMPTS[currentInvite.eventType] || AI_DESIGN_PROMPTS.wedding;
+        const seed = Math.floor(Math.random() * 1000000);
+        const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=1080&height=1920&seed=" + seed + "&nologo=true";
+        if (btn) { btn.disabled = true; btn.textContent = "AI Design ထုတ်နေသည်..."; }
+        if (status) status.textContent = "ခဏစောင့်ပါ...";
+        const img = new Image();
+        img.onload = () => {
+          currentInvite.aiDesignUrl = url;
+          currentInvite.backgroundMode = "ai";
+          const design = DESIGNS_200.find(d => d.id === currentInvite.designId) || DESIGNS_200[0];
+          renderBackgroundModeUI();
+          renderDesignLivePreview(design);
+          applyDesignToGuest(design);
+          persistInviteDraft();
+          if (btn) { btn.disabled = false; btn.textContent = "✨ AI Design အသစ်ထုတ်မည်"; }
+          if (status) status.textContent = "✅ AI Design ရပြီ — Preview မှာ ကြည့်နိုင်ပါသည်";
+          showToast("AI Design ထုတ်ပြီးပါပြီ။", "success");
+        };
+        img.onerror = () => {
+          // Pollinations free limit -> Cloudflare Flux fallback via worker
+          const fbUrl = "https://r-gyi-ai-worker.rgyi.workers.dev/invite-image?cat=" + encodeURIComponent(currentInvite.eventType || "wedding") + "&seed=" + seed;
+          const fb = new Image();
+          fb.onerror = () => {
+            if (btn) { btn.disabled = false; btn.textContent = "✨ AI Design ထုတ်မည်"; }
+            if (status) status.textContent = "မရသေးပါ — ထပ်နှိပ်ကြည့်ပါ";
+            showToast("AI Design မရသေးပါ၊ ထပ်စမ်းကြည့်ပါ။", "error");
+          };
+          fb.onload = () => {
+            currentInvite.aiDesignUrl = fbUrl;
+            currentInvite.backgroundMode = "ai";
+            const design = DESIGNS_200.find(d => d.id === currentInvite.designId) || DESIGNS_200[0];
+            renderBackgroundModeUI(); renderDesignLivePreview(design); applyDesignToGuest(design); persistInviteDraft();
+            if (btn) { btn.disabled = false; btn.textContent = "✨ AI Design အသစ်ထုတ်မည်"; }
+            if (status) status.textContent = "✅ AI Design ရပြီ — Preview မှာ ကြည့်နိုင်ပါသည်";
+            showToast("AI Design ထုတ်ပြီးပါပြီ။", "success");
+          };
+          fb.src = fbUrl;
+        };
+        img.src = url;
+      }
+
       function renderDesignsCatalog() {
         // Style Filter Pills
         const filterBox = document.getElementById("design-style-filters");
@@ -3175,6 +3551,8 @@ const ANIMATION_MODES = [
           return true;
         });
 
+        filtered.sort((a,b)=>((b.isNew?1:0)-(a.isNew?1:0)));
+        renderDesignLivePreview(DESIGNS_200.find(d=>d.id===currentInvite.designId) || filtered[0]);
         const grid = document.getElementById("design-cards-grid");
         grid.innerHTML = "";
         filtered.forEach(d => {
@@ -3196,13 +3574,9 @@ const ANIMATION_MODES = [
               '<div class="text-xs font-bold leading-snug" style="color:' + d.accent + '">' + escapeHtml(d.name) + '</div>' +
               '<div class="w-10 h-0.5 mx-auto mt-1.5 opacity-70" style="background:' + d.accent + '"></div>' +
             '</div>' +
-            '<div class="relative z-10 text-[10px] text-center opacity-80">' + (selected ? "✓ ရွေးထားသည်" : "ရွေးချယ်ရန်") + '</div>';
+            '<div class="relative z-10 text-[10px] text-center opacity-80">' + (d.style === "Premium" && !isPremiumAccount() ? "🔒 Premium" : selected ? "✓ ရွေးထားသည်" : "ရွေးချယ်ရန်") + '</div>';
 
-          card.addEventListener("click", () => {
-            currentInvite.designId = d.id;
-            renderDesignsCatalog();
-            showToast("ဒီဇိုင်း " + d.name + " ရွေးချယ်ပြီးပါပြီ။", "success");
-          });
+          card.addEventListener("click", () => { if (d.style === "Premium" && !isPremiumAccount()) { showUpgrade("Premium ဒီဇိုင်း"); return; } currentInvite.backgroundMode = "design"; applyDesign(d); });
           grid.appendChild(card);
         });
       }
@@ -4021,7 +4395,7 @@ const ANIMATION_MODES = [
           coverBgPhoto.classList.add("hidden");
         }
 
-        coverCard.style.backgroundImage = "url("+(COVER_IMGS[inv.eventType]||COVER_IMGS.wedding)+")"; coverCard.style.backgroundSize="cover"; coverCard.style.backgroundPosition="center";
+        applyDesignToGuest(design);
         coverCard.style.borderColor = design.accent;
         coverCard.style.color = design.accent;
         document.getElementById("cover-pattern-layer").className = "absolute inset-0 pointer-events-none opacity-60 " + design.pattern;
@@ -4089,6 +4463,7 @@ const ANIMATION_MODES = [
         document.getElementById("guest-promo-phone").textContent = "Phone: " + promo.phone;
         document.getElementById("guest-promo-address").textContent = promo.address;
 
+        renderGuestBrand(inv);
         renderGuestWishesWall(inv.id);
         refreshIcons();
       }
@@ -4353,6 +4728,48 @@ const ANIMATION_MODES = [
        * 19. EVENT LISTENERS BINDING
        * ========================================================= */
       function bindAllEvents() {
+
+        // Free / Premium plan
+        document.getElementById("btn-unlock-premium")?.addEventListener("click", () => {
+          const code = (document.getElementById("inp-premium-code").value || "").trim().toUpperCase();
+          if (!isValidPremiumCode(code)) { showToast("Premium Code မမှန်ပါ။ Code ပြန်စစ်ပြီး ထည့်ပါ။", "error"); return; }
+          lsSet(LS_KEYS.PREMIUM, { unlocked: true, code: code, unlockedAt: Date.now() });
+          enforcePlanLimits(); renderPlanUI(); renderDesignsCatalog(); persistInviteDraft();
+          showToast("👑 Premium ဖွင့်ပြီးပါပြီ။ Watermark မပါတော့ပါ။", "success");
+        });
+        document.getElementById("inp-admin-preview-free")?.addEventListener("change", (e) => {
+          lsSet(LS_KEYS.ADMIN_PREVIEW_FREE, !!e.target.checked);
+          enforcePlanLimits(); renderPlanUI(); renderDesignsCatalog(); persistInviteDraft();
+          showToast(e.target.checked ? "Free ပုံစံ စမ်းကြည့်နေပါတယ်။" : "👑 Premium ပုံစံ ပြန်ဖြစ်ပါပြီ။", "info");
+        });
+        document.getElementById("btn-gen-premium-code")?.addEventListener("click", () => {
+          document.getElementById("out-premium-code").value = generatePremiumCode();
+        });
+        document.getElementById("btn-copy-premium-code")?.addEventListener("click", () => {
+          const v = document.getElementById("out-premium-code").value.trim();
+          if (v) copyText(v); else showToast("အရင် Code ထုတ်ပါ။", "warn");
+        });
+        document.getElementById("inp-custom-logo")?.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          if (!isPremiumAccount()) { showUpgrade("ကိုယ်ပိုင် Logo"); return; }
+          try {
+            const dataUrl = await compressImageFile(file, 512, 0.85);
+            if (!currentInvite) currentInvite = createDefaultInvite(currentUser ? currentUser.username : "rgyi");
+            currentInvite.customLogoDataUrl = dataUrl;
+            lsSet(LS_KEYS.CUSTOM_LOGO, dataUrl);
+            enforcePlanLimits(); renderPlanUI(); persistInviteDraft(); updateSizeMeter();
+            showToast("ကိုယ်ပိုင် Logo တင်ပြီးပါပြီ။ Guest ဖိတ်စာမှာ ပြပါမယ်။", "success");
+          } catch (err) { showToast("Logo ပုံ တင်မရပါ။ တခြားပုံ စမ်းကြည့်ပါ။", "error"); }
+        });
+        document.getElementById("btn-remove-logo")?.addEventListener("click", () => {
+          if (currentInvite) currentInvite.customLogoDataUrl = "";
+          lsRemove(LS_KEYS.CUSTOM_LOGO);
+          renderPlanUI(); persistInviteDraft(); updateSizeMeter();
+          showToast("Logo ဖျက်ပြီးပါပြီ။", "info");
+        });
+
         // Confirm modal
         document.getElementById("confirm-cancel-btn").addEventListener("click", closeConfirm);
         document.getElementById("confirm-ok-btn").addEventListener("click", () => {
@@ -4530,12 +4947,17 @@ const ANIMATION_MODES = [
           showToast(toProcess.length + " ပုံ Auto-compress လုပ်ပြီး ထည့်သွင်းပြီးပါပြီ။", "success");
         });
 
+        const aiDesignBtn = document.getElementById("btn-ai-design");
+        if (aiDesignBtn) aiDesignBtn.addEventListener("click", generateAiDesign);
+
         // Guest background mode buttons
         document.querySelectorAll(".bg-mode-btn").forEach(btn => {
           btn.addEventListener("click", () => {
             if (!currentInvite) return;
             currentInvite.backgroundMode = btn.getAttribute("data-bg-mode");
             renderBackgroundModeUI();
+            persistInviteDraft();
+            renderDesignLivePreview(DESIGNS_200.find(d=>d.id===currentInvite.designId) || DESIGNS_200[0]);
             showToast("နောက်ခံ ပြောင်းပြီးပါပြီ — Preview မှာ ကြည့်နိုင်ပါသည်။", "success");
           });
         });
@@ -4616,7 +5038,7 @@ const ANIMATION_MODES = [
         });
 
         // Gemini AI MC buttons
-        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;playFreeMcVoice(t,0.95);showToast("AI MC အသံ ထုတ်နေပြီ။ Guest ဖွင့်ရင်လည်း အလိုအလျောက် ကြေညာမယ်။","success");});
+        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{if(!isPremiumAccount()){showUpgrade("AI MC အသံ");return;}syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;playFreeMcVoice(t,0.95);showToast("AI MC အသံ ထုတ်နေပြီ။ Guest ဖွင့်ရင်လည်း အလိုအလျောက် ကြေညာမယ်။","success");});
         document.getElementById("btn-stop-mc-voice")?.addEventListener("click",stopFreeMcVoice);
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
         let mcRecorder=null, mcChunks=[];

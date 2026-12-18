@@ -917,7 +917,13 @@
                 <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်
               </button>
               
-              <button id="btn-free-mc-voice" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Free AI အသံဖွင့်မည်</button>
+              <select id="inp-mc-voice" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-semibold">
+                <option value="thiri">သီရိ (အမျိုးသမီး)</option>
+                <option value="aung">အောင် (အမျိုးသား)</option>
+                <option value="thandar">သန္တာ (အမျိုးသမီး)</option>
+                <option value="aung2">အောင် ၂ (အမျိုးသား)</option>
+              </select>
+              <button id="btn-free-mc-voice" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">AI MC အသံဖွင့်မည်</button>
               <button id="btn-stop-mc-voice" type="button" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-semibold">ရပ်မည်</button>
               <button id="btn-record-mc" type="button" class="px-3.5 py-2 rounded-xl gold-gradient text-slate-950 font-bold text-xs">အသံသွင်းမည်</button>
               <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
@@ -2028,7 +2034,7 @@ const ANIMATION_MODES = [
             musicVolume: 45,
             mcVolume: 95,
             mcScript: "",
-            mcVoice: "Kore",
+            mcVoice: "thiri",
             mcLoop: false,
             mcAudioDataUrl: ""
           },
@@ -2231,12 +2237,12 @@ const ANIMATION_MODES = [
             this.mcAudioEl.volume = mcVol;
             this.mcAudioEl.play().catch(() => {});
           } else if (audioCfg.mcScript) {
-            playFreeMcVoice(audioCfg.mcScript, mcVol);
+            playFreeMcVoice(audioCfg.mcScript, mcVol, audioCfg.mcVoice);
           }
         },
 
         replayMc() {
-          if (this.lastAudioCfg && !this.lastAudioCfg.mcAudioDataUrl && this.lastAudioCfg.mcScript) { this.isMuted=false; playFreeMcVoice(this.lastAudioCfg.mcScript, this.mcVol!=null?this.mcVol:0.95); return; }
+          if (this.lastAudioCfg && !this.lastAudioCfg.mcAudioDataUrl && this.lastAudioCfg.mcScript) { this.isMuted=false; playFreeMcVoice(this.lastAudioCfg.mcScript, this.mcVol!=null?this.mcVol:0.95, this.lastAudioCfg.mcVoice); return; }
           if (!this.lastAudioCfg || !this.lastAudioCfg.mcAudioDataUrl) return;
           this.isMuted = false;
           if (!this.mcAudioEl) {
@@ -2419,60 +2425,29 @@ const ANIMATION_MODES = [
         syncFormToState();
         const btn = document.getElementById("btn-gen-mc-script");
         btn.disabled = true;
-        btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> ရေးသားနေသည်...';
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> AI ရေးသားနေသည်...';
         refreshIcons();
-
-        document.getElementById("inp-mc-script").value = "မင်္ဂလာပါ ခင်ဗျာ။ " + (currentInvite.wedding.groomName||"")+" နှင့် "+(currentInvite.wedding.brideName||"")+" တို့၏ "+(currentInvite.title||"") + " အခမ်းအနားသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။ " + (currentInvite.myanmarDate||currentInvite.date||"") + " " + (currentInvite.time||"") + " အချိန်တွင် " + (currentInvite.venue||"") + " ၌ ကျင်းပမည်ဖြစ်ပါသည်။ ကြွရောက်လာမည့် ဧည့်သည်တော်များအနေဖြင့် အောက်ပါ RSVP ဖောင်တွင် အကြောင်းပြန်ပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည် ခင်ဗျာ။";
-        currentInvite.audio.mcScript = document.getElementById("inp-mc-script").value;
-        btn.disabled=false; btn.innerHTML="MC Script ရေးမည်"; showToast("MC Script ရေးပြီးပါပြီ။","success"); return;
-        const apiKey = "";
-        const prompt = "Write a rich, warm, respectful, formal Burmese (Myanmar language) Master of Ceremonies (MC) announcement script (5-7 full sentences, around 45-60 seconds when spoken aloud) for this digital invitation. Include a warm greeting, host/couple/donor details, full date/time/venue, an emotional welcome, and end with a polite request asking guests to fill out the RSVP form below with their guest count and wishes.\n" +
-          "Event Type: " + currentInvite.eventType + "\n" +
-          "Title: " + currentInvite.title + "\n" +
-          "Date: " + (currentInvite.myanmarDate || currentInvite.date) + " " + currentInvite.time + "\n" +
-          "Venue: " + currentInvite.venue + "\n" +
-          "Details: " + JSON.stringify(currentInvite[currentInvite.eventType] || {});
-
-        const scriptEndpoints = [
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
-          "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey)
-        ];
+        const inv = currentInvite;
+        const names = inv.eventType==="wedding" ? ((inv.wedding.groomName||"")+" နှင့် "+(inv.wedding.brideName||""))
+          : inv.eventType==="birthday" ? (inv.birthday.name||"")
+          : inv.eventType==="funeral" ? (inv.funeral.name||"")
+          : ((inv.donation.donors||[]).join(", ")||inv.title||"");
         try {
-          let generatedText = "";
-          let lastErr = "";
-          for (let i = 0; i < scriptEndpoints.length; i++) {
-            try {
-              const res = await fetch(scriptEndpoints[i], {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  contents: [{ role: "user", parts: [{ text: prompt }] }]
-                })
-              });
-              const data = await res.json().catch(() => ({}));
-              if (!res.ok) {
-                lastErr = "HTTP " + res.status + ": " + ((data.error && data.error.message) || res.statusText);
-                continue;
-              }
-              const t = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-              if (t) { generatedText = t.trim(); break; }
-            } catch (e) {
-              lastErr = e && e.message ? e.message : "Network error";
-            }
-          }
-          if (!generatedText) throw new Error(lastErr || "Empty response");
-          currentInvite.audio.mcScript = generatedText;
-          document.getElementById("inp-mc-script").value = currentInvite.audio.mcScript;
-          showToast("Gemini AI MC Script ရေးသားပြီးပါပြီ။", "success");
-        } catch (err) {
-          currentInvite.audio.mcScript = buildLocalFallbackMcScript(currentInvite);
-          document.getElementById("inp-mc-script").value = currentInvite.audio.mcScript;
-          showToast("Built-in မြန်မာ AI MC Script ကို အလိုအလျောက် ဖြည့်ပေးလိုက်ပါပြီ။", "info");
+          const res = await fetch(INVITE_WORKER+"/invite-script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+            names, date:((inv.myanmarDate||inv.date||"")+" "+(inv.time||"")).trim(),
+            venue:((inv.venue||"")+" "+(inv.venueAddress||"")).trim(), category:inv.eventType||"wedding"})});
+          const data = await res.json().catch(()=>({}));
+          if(!res.ok||!data.script) throw new Error("script "+res.status);
+          inv.audio.mcScript = data.script;
+          showToast("AI MC Script ရေးသားပြီးပါပြီ။","success");
+        } catch(e) {
+          inv.audio.mcScript = buildLocalFallbackMcScript(inv);
+          showToast("Built-in မြန်မာ MC Script ကို ဖြည့်ပေးလိုက်ပါပြီ။","info");
         } finally {
-          btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်';
-          refreshIcons();
-          updateSizeMeter();
+          document.getElementById("inp-mc-script").value = inv.audio.mcScript;
+          btn.disabled=false;
+          btn.innerHTML='<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်';
+          refreshIcons(); updateSizeMeter();
         }
       }
 
@@ -2529,9 +2504,25 @@ const ANIMATION_MODES = [
       function freeTtsChunks(text){const parts=[];let cur="";text.replace(/\s+/g," ").split(/(?<=[။.!?])\s*/).forEach(seg=>{if((cur+" "+seg).trim().length>180){if(cur)parts.push(cur.trim());cur=seg;}else cur=(cur+" "+seg).trim();});if(cur)parts.push(cur.trim());return parts.flatMap(p=>p.length<=200?[p]:p.match(/.{1,180}(\s|$)/g)||[p]);}
       function stopFreeMcVoice(){freeTtsStopped=true;if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();}
       function speakFallback(text,vol){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.volume=vol!=null?vol:0.95;const v=speechSynthesis.getVoices().find(x=>/my|burmese/i.test(x.lang+" "+x.name));if(v)u.voice=v;speechSynthesis.speak(u);}
-      function playFreeMcVoice(text,vol){
+      const INVITE_WORKER="https://r-gyi-ai-worker.rgyi.workers.dev";
+      async function playFreeMcVoice(text,vol,voice){
         stopFreeMcVoice();freeTtsStopped=false;
-        const chunks=freeTtsChunks((text||"").trim());if(!chunks.length)return;
+        const t=(text||"").trim().slice(0,1000);if(!t)return;
+        const v=voice||(document.getElementById("inp-mc-voice")||{}).value||(currentInvite&&currentInvite.audio&&currentInvite.audio.mcVoice)||"thiri";
+        try{
+          const res=await fetch(INVITE_WORKER+"/invite-tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t,voice:["thiri","aung","thandar","aung2"].includes(v)?v:"thiri"})});
+          if(!res.ok)throw new Error("tts "+res.status);
+          const blob=await res.blob();
+          if(freeTtsStopped)return;
+          const a=new Audio(URL.createObjectURL(blob));
+          freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
+          a.onended=()=>{try{URL.revokeObjectURL(a.src);}catch(e){}};
+          await a.play();
+          const st=document.getElementById("mc-audio-status");if(st)st.textContent="AI MC အသံ ဖွင့်နေပြီ ("+v+")";
+          return;
+        }catch(e){ /* fallback below */ }
+        if(freeTtsStopped)return;
+        const chunks=freeTtsChunks(t);if(!chunks.length)return;
         let i=0;
         const next=()=>{
           if(freeTtsStopped||i>=chunks.length)return;
@@ -2875,6 +2866,7 @@ const ANIMATION_MODES = [
         document.getElementById("inp-mc-vol").value = a.mcVolume != null ? a.mcVolume : 95;
         document.getElementById("val-mc-vol").textContent = (a.mcVolume != null ? a.mcVolume : 95) + "%";
         document.getElementById("inp-mc-script").value = a.mcScript || "";
+        { const mv=document.getElementById("inp-mc-voice"); if(mv) mv.value=["thiri","aung","thandar","aung2"].includes(a.mcVoice)?a.mcVoice:"thiri"; }
         
         document.getElementById("inp-mc-loop").checked = !!a.mcLoop;
         updateMcAudioStatusUI();
@@ -2955,7 +2947,7 @@ const ANIMATION_MODES = [
         inv.audio.musicVolume = Number(document.getElementById("inp-music-vol").value);
         inv.audio.mcVolume = Number(document.getElementById("inp-mc-vol").value);
         inv.audio.mcScript = document.getElementById("inp-mc-script").value.trim();
-        inv.audio.mcVoice = "male";
+        inv.audio.mcVoice = (document.getElementById("inp-mc-voice")||{}).value || inv.audio.mcVoice || "thiri";
         inv.audio.mcLoop = document.getElementById("inp-mc-loop").checked;
 
         if (currentUser) {
@@ -4624,7 +4616,7 @@ const ANIMATION_MODES = [
         });
 
         // Gemini AI MC buttons
-        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;playFreeMcVoice(t,0.95);showToast("Free AI MC အသံ ဖွင့်နေပြီ။ Guest ဖွင့်ရင်လည်း အလိုအလျောက် ကြေညာမယ်။","success");});
+        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;playFreeMcVoice(t,0.95);showToast("AI MC အသံ ထုတ်နေပြီ။ Guest ဖွင့်ရင်လည်း အလိုအလျောက် ကြေညာမယ်။","success");});
         document.getElementById("btn-stop-mc-voice")?.addEventListener("click",stopFreeMcVoice);
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
         let mcRecorder=null, mcChunks=[];

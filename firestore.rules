@@ -10,21 +10,26 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isOwner() { return signedIn() && request.auth.uid == "OWNER_UID"; }
 
-    // Guest invitations: anyone with the link can read; signed-in
-    // (incl. anonymous) studio users write. RSVP subcollection append-only.
+    // Guest invitations: anyone with the link can GET one invitation
+    // (fast REST path, no auth wait); listing all invitations requires
+    // sign-in. Signed-in (incl. anonymous) studio users write.
+    // RSVP subcollection append-only.
     match /invitations/{inviteId} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if signedIn();
       allow write: if signedIn();
       match /rsvps/{rsvpId} {
         allow read, create: if true;
         allow update, delete: if isOwner();
       }
       match /photo_items/{itemId} {
-        allow read: if true;
+        allow get: if true;
+        allow list: if signedIn();
         allow write: if signedIn();
       }
       match /audio_chunks/{chunkId} {
-        allow read: if true;
+        allow get: if true;
+        allow list: if signedIn();
         allow write: if signedIn();
       }
     }

@@ -356,13 +356,14 @@
       <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
         <i data-lucide="alert-triangle" class="w-7 h-7"></i>
       </div>
-      <h2 class="text-lg font-bold text-rose-300 mb-2">ဖိတ်စာကို ရှာမတွေ့ပါ / ဖွင့်၍မရပါ</h2>
+      <h2 id="guest-error-title" class="text-lg font-bold text-rose-300 mb-2">ဖိတ်စာကို ရှာမတွေ့ပါ / ဖွင့်၍မရပါ</h2>
       <p id="guest-error-detail" class="text-xs text-slate-300 mb-6 leading-relaxed"></p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <button id="guest-retry-btn" type="button" class="px-5 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-sm flex items-center justify-center gap-2">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           <span>ပြန်လည်ကြိုးစားမည် (Retry)</span>
         </button>
+        <a id="guest-expired-cta" href="https://t.me/rgyi_digital_agency_bot" target="_blank" rel="noopener noreferrer" class="hidden px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold text-center">R Gyi-Digital Invitation မှ ဆက်သွယ်ရန်</a>
         <button id="guest-go-home-btn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium">
           Studio သို့သွားမည်
         </button>
@@ -540,11 +541,11 @@
         <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
           <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
             <div class="font-bold text-slate-200 mb-1">Free <span id="free-quota-text" class="text-amber-300"></span></div>
-            <div class="text-slate-400">ပထမဆုံး ဖိတ်စာ ၃ စောင် အခမဲ့ · အခြေခံ ဒီဇိုင်းများ · R Gyi watermark + ဆက်သွယ်ရန် CTA ပါမည် · Free MC အသံ</div>
+            <div class="text-slate-400">ပထမဆုံး ဖိတ်စာ ၃ စောင် အခမဲ့ · အခြေခံ ဒီဇိုင်းများ · R Gyi watermark + ဆက်သွယ်ရန် CTA ပါမည် · Free MC အသံ · ဖိတ်စာ link က ပွဲပြီး ရက် ၃၀ အထိ အလုပ်လုပ်ပါမည်</div>
           </div>
           <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3">
             <div class="font-bold text-amber-200 mb-1">👑 Premium <span id="credit-balance-text" class="text-amber-100"></span></div>
-            <div class="text-slate-300">ဖိတ်စာ ၁ စောင် = 10 credits (၁၀,၀၀၀ ကျပ်) · Watermark မပါ · ဒီဇိုင်းအားလုံး · AI Design + MC အသံကောင်း · ကိုယ်ပိုင် Logo</div>
+            <div class="text-slate-300">ဖိတ်စာ ၁ စောင် = 10 credits (၁၀,၀၀၀ ကျပ်) · Watermark မပါ · ဒီဇိုင်းအားလုံး · AI Design + MC အသံကောင်း · ကိုယ်ပိုင် Logo · ဖိတ်စာ link က ပွဲပြီး ရက် ၃၀ အထိ အလုပ်လုပ်ပါမည်</div>
           </div>
         </div>
         <label id="premium-publish-row" class="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-slate-900/70 border border-amber-400/30 p-3 cursor-pointer">
@@ -555,6 +556,7 @@
           <input id="inp-credit-key" type="text" placeholder="Credit Key (RGYI-CR-XXXXXX-XXXXXX)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase outline-none focus:border-amber-400" />
           <button id="btn-redeem-credit" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Credit ဖြည့်မည်</button>
         </div>
+        <p class="text-[11px] text-amber-200/90 mt-2">⏳ Free / Premium နှစ်မျိုးလုံး ဖိတ်စာ link က ပွဲပြီး ရက် ၃၀ အထိ အလုပ်လုပ်ပါမည်။ ရက် ၃၀ ကျော်ရင် ဖိတ်စာနဲ့ ဓာတ်ပုံများ auto ဖျက်ပါမည် (Studio မှာ တစ်ကြိမ် ရက် ၃၀ အခမဲ့ တိုးနိုင်ပါတယ်)။</p>
         <p class="text-[11px] text-slate-400 mt-2">Credit အနည်းဆုံး 50 credits (၅၀,၀၀၀ ကျပ်) က စဝယ်ရမယ် — Premium ဖိတ်စာ ၅ စောင်စာ။ Credit သက်တမ်း မကုန်ပါ။</p>
         <div id="plan-logo-box" class="mt-3 rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
           <div class="flex flex-wrap items-center gap-3">
@@ -1599,6 +1601,109 @@
         return false;
       }
       function inviteIsPremium(inv) { return !!(inv && inv.plan === "premium"); }
+      /* ---- Auto-expiry: link works until event date + 30 days ---- */
+      const INVITE_EXPIRY_DAYS = 30;
+      function parseEventDateMs(inv) {
+        const raw = inv && inv.date ? String(inv.date).trim() : "";
+        if (!raw) return 0;
+        let m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m) { const t = Date.UTC(+m[1], +m[2] - 1, +m[3]); return isNaN(t) ? 0 : t; }
+        m = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+        if (m) { const t = Date.UTC(+m[3], +m[2] - 1, +m[1]); return isNaN(t) ? 0 : t; }
+        const t = Date.parse(raw);
+        return isNaN(t) ? 0 : t;
+      }
+      function computeExpiresAt(inv, baseTs) {
+        const ev = parseEventDateMs(inv);
+        if (ev) return ev + INVITE_EXPIRY_DAYS * 86400000;
+        const base = (inv && (inv.createdAt || inv.paidAt)) || baseTs || Date.now();
+        return base + 90 * 86400000; // fallback: no/invalid event date
+      }
+      function ensureInviteExpiry(inv) {
+        if (!inv) return inv;
+        const computed = computeExpiresAt(inv, Date.now());
+        if (inv.expiryExtended && inv.expiresAt && inv.expiresAt > computed) return inv;
+        inv.expiresAt = computed;
+        return inv;
+      }
+      function inviteExpiresAt(inv) {
+        if (!inv) return 0;
+        if (inv.expiresAt) return Number(inv.expiresAt) || 0;
+        return computeExpiresAt(inv, inv.createdAt || inv.updatedAt || 0) || 0;
+      }
+      function isInviteExpired(inv, now) {
+        const exp = inviteExpiresAt(inv);
+        return !!(exp && exp <= (now || Date.now()));
+      }
+      function daysUntilExpiry(inv, now) {
+        const exp = inviteExpiresAt(inv);
+        if (!exp) return null;
+        return Math.ceil((exp - (now || Date.now())) / 86400000);
+      }
+      function formatExpiryDate(inv) {
+        const exp = inviteExpiresAt(inv);
+        if (!exp) return "";
+        try { return new Date(exp).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+        catch (e) { return new Date(exp).toISOString().slice(0, 10); }
+      }
+      async function deleteInvitationEverywhere(inviteId) {
+        const loc = lsGet(LS_KEYS.INVITES, {});
+        if (loc[inviteId]) { delete loc[inviteId]; lsSet(LS_KEYS.INVITES, loc); }
+        try { localStorage.removeItem("rgyi_guest_cache_" + inviteId); } catch (e) {}
+        if (!db) return false;
+        for (const sub of ["photo_items", "audio_chunks", "rsvps"]) {
+          try {
+            const snap = await db.collection("invitations").doc(inviteId).collection(sub).get();
+            await Promise.all(snap.docs.map(d => d.ref.delete().catch(() => {})));
+          } catch (e) {}
+        }
+        await db.collection("invitations").doc(inviteId).delete();
+        return true;
+      }
+      let expirySweepDone = false;
+      async function cleanupExpiredOwnInvitations() {
+        if (expirySweepDone || !currentUser || currentUser.role === "master") return;
+        expirySweepDone = true;
+        const now = Date.now();
+        let deleted = 0;
+        try {
+          const localMap = lsGet(LS_KEYS.INVITES, {});
+          for (const inv of Object.values(localMap)) {
+            if (inv && inv.owner === currentUser.username && inv.expiresAt && inv.expiresAt <= now) {
+              await deleteInvitationEverywhere(inv.id).catch(() => {});
+              deleted++;
+            }
+          }
+          if (db) {
+            const snap = await db.collection("invitations").where("owner", "==", currentUser.username).get();
+            for (const doc of snap.docs) {
+              const d = doc.data();
+              if (d && d.expiresAt && d.expiresAt <= now) {
+                await deleteInvitationEverywhere(doc.id).catch(() => {});
+                deleted++;
+              }
+            }
+          }
+        } catch (e) {}
+        if (deleted) showToast("သက်တမ်းကုန်ဖိတ်စာ " + deleted + " စောင် auto ဖျက်ပြီးပါပြီ။", "info");
+      }
+      function showExpiredGuestPage(inv) {
+        showView("view-guest-loading");
+        document.getElementById("guest-loading-spinner").classList.add("hidden");
+        const err = document.getElementById("guest-loading-error");
+        err.classList.remove("hidden");
+        const title = document.getElementById("guest-error-title");
+        if (title) title.textContent = "ဖိတ်စာ သက်တမ်းကုန်သွားပါပြီ";
+        document.getElementById("guest-error-detail").textContent =
+          "ဒီဖိတ်စာ link က ပွဲပြီး ရက် ၃၀ အထိပဲ အလုပ်လုပ်ပါတယ်" +
+          (inv ? " (သက်တမ်းကုန်ရက်: " + formatExpiryDate(inv) + ")" : "") +
+          "။ ဖိတ်စာအသစ် မှာယူချင်ရင် R Gyi-Digital Invitation ကို ဆက်သွယ်ပါ။";
+        const cta = document.getElementById("guest-expired-cta");
+        if (cta) cta.classList.remove("hidden");
+        const retry = document.getElementById("guest-retry-btn");
+        if (retry) retry.classList.add("hidden");
+        refreshIcons();
+      }
       async function sha256Hex(text) {
         const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -2402,6 +2507,7 @@ const ANIMATION_MODES = [
             mcAudioDataUrl: ""
           },
           promo: promo,
+          createdAt: Date.now(),
           updatedAt: Date.now()
         };
       }
@@ -4014,6 +4120,13 @@ const ANIMATION_MODES = [
         currentInvite = await ensureUnderFirestoreLimit(currentInvite);
         updateSizeMeter();
 
+        if (currentUser) {
+          currentInvite.owner = currentUser.username;
+          currentInvite.ownerUid = currentUser.uid || currentUser.username;
+        }
+        if (!currentInvite.createdAt) currentInvite.createdAt = Date.now();
+        ensureInviteExpiry(currentInvite);
+
         // Save full object locally
         const localMap = lsGet(LS_KEYS.INVITES, {});
         localMap[currentInvite.id] = currentInvite;
@@ -4228,12 +4341,19 @@ const ANIMATION_MODES = [
                 cloudBadge +
               '</div>' +
               '<div class="text-xs text-slate-400 mt-1">' + escapeHtml(inv.date || "") + ' • ' + escapeHtml(inv.venue || "") + '</div>' +
+              '<div class="text-[11px] mt-1 ' + (isInviteExpired(inv) ? 'text-rose-300' : (daysUntilExpiry(inv) !== null && daysUntilExpiry(inv) <= 7 ? 'text-amber-300 font-bold' : 'text-slate-500')) + '">' +
+                (isInviteExpired(inv)
+                  ? '⏳ သက်တမ်းကုန်ပြီ (' + formatExpiryDate(inv) + ') — auto ဖျက်ပါမည်'
+                  : '⏳ Link သက်တမ်း: ' + formatExpiryDate(inv) + ' အထိ' +
+                    (daysUntilExpiry(inv) !== null && daysUntilExpiry(inv) <= 7 ? ' — ' + Math.max(0, daysUntilExpiry(inv)) + ' ရက်အတွင်း ဖျက်ပါမည်' : '')) +
+              '</div>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
               '<button type="button" data-act="rsvp" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 text-xs font-semibold">RSVP စစ်မည်</button>' +
               '<button type="button" data-act="edit" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">ပြင်မည်</button>' +
               '<button type="button" data-act="share" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold">Share/QR</button>' +
               '<button type="button" data-act="preview" class="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 text-xs font-semibold">Preview</button>' +
+              (!inv.expiryExtended ? '<button type="button" data-act="extend" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 text-xs font-semibold">ရက် ၃၀ တိုးမည် (အခမဲ့ တစ်ကြိမ်)</button>' : '<span class="px-2 py-1 text-[10px] text-slate-500">သက်တမ်းတိုးပြီး</span>') +
               '<button type="button" data-act="delete" class="p-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
             '</div>';
 
@@ -4255,14 +4375,24 @@ const ANIMATION_MODES = [
             await Promise.all([loadAudioChunksFromCloud(copy.id, copy), loadExtraPhotosFromCloud(copy.id, copy)]);
             openGuestViewer(copy, true);
           });
+          const extendBtn = row.querySelector('[data-act="extend"]');
+          if (extendBtn) extendBtn.addEventListener("click", async () => {
+            const base = Math.max(Date.now(), inviteExpiresAt(inv) || 0);
+            inv.expiresAt = base + INVITE_EXPIRY_DAYS * 86400000;
+            inv.expiryExtended = true;
+            inv.extendedCount = (inv.extendedCount || 0) + 1;
+            inv.updatedAt = Date.now();
+            const loc2 = lsGet(LS_KEYS.INVITES, {});
+            if (loc2[inv.id]) { loc2[inv.id].expiresAt = inv.expiresAt; loc2[inv.id].expiryExtended = true; loc2[inv.id].extendedCount = inv.extendedCount; lsSet(LS_KEYS.INVITES, loc2); }
+            if (db && inv._fromCloud) {
+              try { await db.collection("invitations").doc(inv.id).set({ expiresAt: inv.expiresAt, expiryExtended: true, extendedCount: inv.extendedCount, updatedAt: inv.updatedAt }, { merge: true }); } catch (e) {}
+            }
+            showToast("သက်တမ်း ရက် ၃၀ တိုးပြီးပါပြီ — " + formatExpiryDate(inv) + " အထိ။", "success");
+            renderOrdersDashboard();
+          });
           row.querySelector('[data-act="delete"]').addEventListener("click", () => {
             openConfirm("ဖိတ်စာ ဖျက်မည်လား?", inv.id + " (" + (inv.title || "") + ") ကို အပြီးဖျက်ပစ်ပါမည်။", async () => {
-              const loc = lsGet(LS_KEYS.INVITES, {});
-              delete loc[inv.id];
-              lsSet(LS_KEYS.INVITES, loc);
-              if (db) {
-                try { await db.collection("invitations").doc(inv.id).delete(); } catch (e) {}
-              }
+              try { await deleteInvitationEverywhere(inv.id); } catch (e) {}
               showToast("ဖိတ်စာ ဖျက်ပြီးပါပြီ။", "success");
               renderOrdersDashboard();
             });
@@ -4850,7 +4980,7 @@ const ANIMATION_MODES = [
       async function loadGuestInvitationById(inviteId) {
         const cachedInvite = lsGet("rgyi_guest_cache_" + inviteId, null);
         let renderedFromCache = false;
-        if (cachedInvite && cachedInvite.id === inviteId) {
+        if (cachedInvite && cachedInvite.id === inviteId && !isInviteExpired(cachedInvite)) {
           try { openGuestViewer(cachedInvite, false); renderedFromCache = true; } catch (e) {}
         }
         if (!renderedFromCache) showView("view-guest-loading");
@@ -4926,6 +5056,11 @@ const ANIMATION_MODES = [
           }
         }
 
+        if (found && isInviteExpired(found)) {
+          try { localStorage.removeItem("rgyi_guest_cache_" + inviteId); } catch (e) {}
+          showExpiredGuestPage(found);
+          return;
+        }
         if (found) {
           try {
             const cacheCopy = Object.assign({}, found);
@@ -4942,6 +5077,8 @@ const ANIMATION_MODES = [
             document.getElementById("guest-error-detail").textContent = "ဖိတ်စာပြသရာတွင် အမှားဖြစ်နေပါသည်: " + (renderErr && renderErr.message ? renderErr.message : "Render error");
             refreshIcons();
           }
+        } else if (cachedInvite && isInviteExpired(cachedInvite)) {
+          showExpiredGuestPage(cachedInvite);
         } else if (renderedFromCache) {
           // Keep showing the cached invitation if the refresh failed.
         } else {
@@ -5119,6 +5256,7 @@ const ANIMATION_MODES = [
         }
         populateStudioFromInvite();
         renderPlanUI();
+        cleanupExpiredOwnInvitations();
         if (isOwnerAccount()) renderCreditKeys();
         switchStudioTab("editor");
       }

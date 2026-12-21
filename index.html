@@ -3293,105 +3293,6 @@ const ANIMATION_MODES = [
         next();
       }
 
-      async function generateGeminiMcVoice() {
-        syncFormToState();
-        const script = (currentInvite.audio.mcScript || "").trim();
-        if (!script) {
-          showToast("အရင်ဆုံး AI MC Script ရေးပါ။", "warn");
-          return;
-        }
-        const voiceName = currentInvite.audio.mcVoice || "Kore";
-        const btn = document.getElementById("btn-gen-mc-voice");
-        btn.disabled = true;
-        btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> အသံထုတ်နေသည်...';
-        refreshIcons();
-
-        const errBox = document.getElementById("mc-api-error-box");
-        if (errBox) { errBox.classList.add("hidden"); errBox.textContent = ""; }
-
-        const apiKey = ""; // Gemini key removed from client; MC voice uses Worker route
-        const ttsEndpoints = [
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + encodeURIComponent(apiKey),
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-tts:generateContent?key=" + encodeURIComponent(apiKey),
-          "https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash-tts:generateContent?key=" + encodeURIComponent(apiKey),
-          "https://aiplatform.googleapis.com/v1beta1/publishers/google/models/gemini-2.5-flash-preview-tts:generateContent?key=" + encodeURIComponent(apiKey)
-        ];
-
-        const payload = {
-          contents: [{ role: "user", parts: [{ text: "Read this Burmese invitation announcement warmly and clearly:\n" + script }] }],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: voiceName }
-              }
-            }
-          }
-        };
-
-        try {
-          let inlineData = null;
-          const errors = [];
-
-          for (let i = 0; i < ttsEndpoints.length; i++) {
-            try {
-              const res = await fetch(ttsEndpoints[i], {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-              });
-              const data = await res.json().catch(() => ({}));
-              if (!res.ok) {
-                const msg = (data && data.error && data.error.message) ? data.error.message : res.statusText;
-                errors.push("HTTP " + res.status + " (" + msg + ")");
-                continue;
-              }
-              const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-              for (let p = 0; p < parts.length; p++) {
-                const candidateData = parts[p].inlineData || parts[p].inline_data;
-                if (candidateData && candidateData.data) {
-                  inlineData = candidateData;
-                  break;
-                }
-              }
-              if (inlineData) break;
-              errors.push("No audio returned");
-            } catch (fetchErr) {
-              errors.push(fetchErr && fetchErr.message ? fetchErr.message : "Network/CORS error");
-            }
-          }
-
-          if (!inlineData || !inlineData.data) {
-            throw new Error(errors[0] || "TTS API ချိတ်ဆက်မရပါ");
-          }
-
-          const mime = inlineData.mimeType || inlineData.mime_type || "audio/L16";
-          const rateMatch = /rate=(\d+)/i.exec(mime);
-          const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-          let audioUrl = "";
-          if (mime.includes("L16") || mime.includes("pcm")) {
-            audioUrl = pcmBase64ToWavDataUrl(inlineData.data, sampleRate);
-          } else {
-            audioUrl = "data:" + mime + ";base64," + inlineData.data;
-          }
-          currentInvite.audio.mcAudioDataUrl = audioUrl;
-          updateMcAudioStatusUI();
-          updateSizeMeter();
-          showToast("AI MC အသံ (" + voiceName + ") ထုတ်ပြီးပါပြီ။ Preview Mix ဖြင့် စမ်းနားထောင်နိုင်ပါသည်။", "success");
-        } catch (err) {
-          const detail = err && err.message ? err.message : "Unknown error";
-          if (errBox) {
-            errBox.textContent = "TTS Error အသေးစိတ်: " + detail + " — (Master Admin Tab ထဲတွင် Google AI Studio မှ Gemini API Key အမှန်ပြန်ထည့်စစ်ဆေးနိုင်ပြီး၊ လောလောဆယ် 'MC အသံဖိုင်တင်မည်' ဖြင့်လည်း MP3/WAV တိုက်ရိုက်ထည့်သုံးနိုင်ပါသည်)";
-            errBox.classList.remove("hidden");
-          }
-          showToast("TTS အသံထုတ်မရပါ: " + detail, "error");
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i> အသံထုတ်မည်';
-          refreshIcons();
-        }
-      }
-
       function updateMcAudioStatusUI() {
         const statusEl = document.getElementById("mc-audio-status");
         const clearBtn = document.getElementById("btn-clear-mc-audio");
@@ -3430,7 +3331,7 @@ const ANIMATION_MODES = [
         const waves = muted
           ? '<line x1="16" y1="9" x2="22" y2="15"></line><line x1="22" y1="9" x2="16" y2="15"></line>'
           : '<path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.6 5.4a9.5 9.5 0 0 1 0 13.2"></path>';
-        btn.innerHTML = '<svg id="guest-mute-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px]" aria-hidden="true">' + speaker + waves + '</svg>';
+        btn.innerHTML = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px]" aria-hidden="true">' + speaker + waves + '</svg>';
       }
 
       function hideBootShell(){ const b=document.getElementById("boot-shell"); if(b) b.style.display="none"; }

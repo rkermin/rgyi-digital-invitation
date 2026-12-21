@@ -1007,7 +1007,7 @@
           <!-- Gemini AI MC Studio -->
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <h2 class="text-sm font-bold text-amber-300 flex items-center gap-2">
-              <i data-lucide="mic" class="w-4 h-4"></i> MC Script Studio (ကျားအသံအတွက်)
+              <i data-lucide="mic" class="w-4 h-4"></i> MC Script Studio — <span id="mc-script-heading-voice">👑 သီရိ (Premium အမျိုးသမီး)</span>
             </h2>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -1047,6 +1047,10 @@
             <div>
               <label class="block text-xs text-slate-300 mb-1">AI MC ဖိတ်ကြားစကား (အဆုံးတွင် RSVP ဖြည့်ရန် ဖိတ်ခေါ်ချက်ပါဝင်သည်)</label>
               <textarea id="inp-mc-script" rows="5" placeholder="MC ဖိတ်ကြားစကား ရေးပါ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white leading-relaxed"></textarea>
+              <div id="mc-script-gender-warning" class="hidden mt-2 p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-[11px] text-amber-100 leading-relaxed flex flex-wrap items-center gap-2">
+                <span id="mc-script-gender-warning-text"></span>
+                <button id="btn-regen-mc-script-gender" type="button" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold">အသံနဲ့ ကိုက်အောင် Script ပြန်ရေးမည်</button>
+              </div>
             </div>
 
             <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
@@ -1795,6 +1799,39 @@
         }
       }
       const PREMIUM_MC_VOICES = ["thiri","aung","thandar","aung2"];
+      const MC_VOICE_LABELS = { free_female:"Free အမျိုးသမီးအသံ", free_male:"Free အမျိုးသားအသံ", thiri:"👑 သီရိ (Premium အမျိုးသမီး)", aung:"👑 အောင် (Premium အမျိုးသား)", thandar:"👑 သန္တာ (Premium အမျိုးသမီး)", aung2:"👑 အောင် ၂ (Premium အမျိုးသား)" };
+      function mcVoiceGender(voice) {
+        return ["free_male","aung","aung2"].includes(String(voice || "").toLowerCase()) ? "male" : "female";
+      }
+      function selectedMcVoice() {
+        const sel = document.getElementById("inp-mc-voice");
+        return (sel && sel.value) || (currentInvite && currentInvite.audio && currentInvite.audio.mcVoice) || "free_female";
+      }
+      function detectMcScriptGender(script) {
+        const t = String(script || "");
+        const female = /ကျွန်မ|ရှင့်|ပါတယ်ရှင်|ပါစေရှင်|မယ်ရှင်|ပါရှင်/.test(t);
+        const male = /ကျွန်တော်/.test(t);
+        if (female && !male) return "female";
+        if (male && !female) return "male";
+        return "";
+      }
+      function updateMcScriptGenderUI() {
+        const voice = selectedMcVoice();
+        const gender = mcVoiceGender(voice);
+        const heading = document.getElementById("mc-script-heading-voice");
+        if (heading) heading.textContent = MC_VOICE_LABELS[voice] || voice;
+        const box = document.getElementById("mc-script-gender-warning");
+        const text = document.getElementById("mc-script-gender-warning-text");
+        const scriptEl = document.getElementById("inp-mc-script");
+        const script = scriptEl ? scriptEl.value.trim() : ((currentInvite && currentInvite.audio && currentInvite.audio.mcScript) || "");
+        const stored = currentInvite && currentInvite.audio ? currentInvite.audio.mcScriptGender : "";
+        const scriptGender = detectMcScriptGender(script) || stored || "";
+        const mismatch = !!(script && scriptGender && scriptGender !== gender);
+        if (box) box.classList.toggle("hidden", !mismatch);
+        if (text && mismatch) text.textContent = gender === "male"
+          ? "⚠️ လက်ရှိ Script က မိန်းကလေးပုံစံ (ကျွန်မ/ရှင့်) ဖြစ်နေပြီး ရွေးထားတာက အမျိုးသားအသံပါ။ ကျွန်တော်/ခင်ဗျာ ပုံစံ ပြန်ရေးပါ။"
+          : "⚠️ လက်ရှိ Script က အမျိုးသားပုံစံ (ကျွန်တော်/ခင်ဗျာ) ဖြစ်နေပြီး ရွေးထားတာက အမျိုးသမီးအသံပါ။ ကျွန်မ/ရှင့် ပုံစံ ပြန်ရေးပါ။";
+      }
       function renderVoiceHighlight(){
         const sel=document.getElementById("inp-mc-voice"); if(!sel) return;
         const cur=sel.value;
@@ -1806,6 +1843,7 @@
           if(on && !b.textContent.startsWith("✓")) b.textContent="✓ "+b.textContent.replace(/^✓\s*/,"");
           if(!on) b.textContent=b.textContent.replace(/^✓\s*/,"");
         });
+        updateMcScriptGenderUI();
       }
       function freeVoiceFor(v){ return (v==="aung"||v==="aung2"||v==="free_male") ? "free_male" : "free_female"; }
       function renderMcVoiceUI() {
@@ -1823,6 +1861,7 @@
         if (note) note.textContent = premium
           ? "👑 Premium အသံကောင်း (သီရိ/အောင်/သန္တာ/အောင် ၂) သုံးနိုင်ပါပြီ။ Free အသံလည်း ရွေးနိုင်ပါတယ်။"
           : "Free အသံ (အမျိုးသား/အမျိုးသမီး) သုံးနိုင်ပါတယ်။ 👑 သီရိ/အောင်/သန္တာ/အောင် ၂ အသံကောင်းတွေက Premium အတွက်ပါ။";
+        updateMcScriptGenderUI();
       }
       function renderPlanUI() {
         const premium = isPremiumAccount();
@@ -2541,6 +2580,7 @@ const ANIMATION_MODES = [
             mcVolume: 95,
             mcScript: "",
             mcVoice: "thiri",
+            mcScriptGender: "",
             mcLoop: false,
             mcAudioDataUrl: ""
           },
@@ -2943,12 +2983,16 @@ const ANIMATION_MODES = [
       /* =========================================================
        * 11. GEMINI AI MC SCRIPT & VOICEOVER (CHARON / KORE)
        * ========================================================= */
-      function buildLocalFallbackMcScript(inv) {
+      function buildLocalFallbackMcScript(inv, genderOverride) {
+        const gender = genderOverride || mcVoiceGender(inv.audio && inv.audio.mcVoice);
+        const male = gender === "male";
+        const self = male ? "ကျွန်တော်" : "ကျွန်မ";
+        const polite = male ? "ခင်ဗျာ" : "ရှင့်";
         const typeIntro = {
-          wedding: "မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံကြပါစေကြောင်း နှုတ်ခွန်းဆက်သအပ်ပါတယ်ရှင်။ နှစ်ဖက်မိဘများ၏ သဘောတူညီချက်ဖြင့် " + (inv.wedding.groomName || "သတို့သား") + " နှင့် " + (inv.wedding.brideName || "သတို့သမီး") + " တို့၏ " + inv.title + " မဟာမင်္ဂလာအခမ်းအနားကြီးကို စည်ကားသိုက်မြိုက်စွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။",
-          donation: "မင်္ဂလာပါရှင်။ သာဓု သာဓု သာဓု ခေါ်ဆိုနိုင်ကြပါစေ။ ဗုဒ္ဓသာသနာတော်အား ရည်စူး၍ " + (((inv.donation.donors||[]).filter(Boolean).join("၊ ")) ? (inv.donation.donors.filter(Boolean).join("၊ ") + " တို့၏ ") : "") + inv.title + " မြတ်ဒါနကုသိုလ်ပွဲကြီးကို ကြည်ညိုသဒ္ဒါပွားများစွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။",
-          birthday: "ပျော်ရွှင်ဖွယ် မင်္ဂလာနေ့ရက်လေး ဖြစ်ပါစေရှင်။ ချစ်လှစွာသော " + (inv.birthday.name || "မွေးနေ့ရှင်") + " ၏ " + inv.title + " အမှတ်တရပွဲလေးသို့ မိတ်ဆွေသင်္ဂဟများ ပျော်ရွှင်စွာ ပါဝင်ဆင်နွှဲနိုင်ရန် ဖိတ်ကြားအပ်ပါတယ်။",
-          funeral: "လေးစားအပ်ပါသော ဆွေမျိုးမိတ်သင်္ဂဟများခင်ဗျာ။ ကွယ်လွန်သူ " + (inv.funeral.name || "") + " အား ရည်စူး၍ ကုသိုလ်ကောင်းမှု အမျှပေးဝေမည့် " + inv.title + " အခမ်းအနားသို့ ကြွရောက်တရားတော်နာယူပေးပါရန် ကျန်ရစ်သူမိသားစုမှ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်။"
+          wedding: "မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံကြပါစေကြောင်း " + self + " နှုတ်ခွန်းဆက်သအပ်ပါတယ်�" + polite + "။ နှစ်ဖက်မိဘများ၏ သဘောတူညီချက်ဖြင့် " + (inv.wedding.groomName || "သတို့သား") + " နှင့် " + (inv.wedding.brideName || "သတို့သမီး") + " တို့၏ " + inv.title + " မဟာမင်္ဂလာအခမ်းအနားကြီးကို စည်ကားသိုက်မြိုက်စွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်�" + polite + "။",
+          donation: "မင်္ဂလာပါ" + polite + "။ သာဓု သာဓု သာဓု ခေါ်ဆိုနိုင်ကြပါစေ။ ဗုဒ္ဓသာသနာတော်အား ရည်စူး၍ " + (((inv.donation.donors||[]).filter(Boolean).join("၊ ")) ? (inv.donation.donors.filter(Boolean).join("၊ ") + " တို့၏ ") : "") + inv.title + " မြတ်ဒါနကုသိုလ်ပွဲကြီးကို ကြည်ညိုသဒ္ဒါပွားများစွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်�" + polite + "။ " + self + " အနေဖြင့် ကုသိုလ်ရှင်များနှင့်အတူ ဝမ်းမြောက်ကြည်နူးမိပါတယ်�" + polite + "။",
+          birthday: "ပျော်ရွှင်ဖွယ် မင်္ဂလာနေ့ရက်လေး ဖြစ်ပါစေ" + polite + "။ ချစ်လှစွာသော " + (inv.birthday.name || "မွေးနေ့ရှင်") + " ၏ " + inv.title + " အမှတ်တရပွဲလေးသို့ မိတ်ဆွေသင်္ဂဟများ ပျော်ရွှင်စွာ ပါဝင်ဆင်နွှဲနိုင်ရန် " + self + " ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။",
+          funeral: "လေးစားအပ်ပါသော ဆွေမျိုးမိတ်သင်္ဂဟများခင်ဗျာ။ ကွယ်လွန်သူ " + (inv.funeral.name || "") + " အား ရည်စူး၍ ကုသိုလ်ကောင်းမှု အမျှပေးဝေမည့် " + inv.title + " အခမ်းအနားသို့ ကြွရောက်တရားတော်နာယူပေးပါရန် ကျန်ရစ်သူမိသားစုမှ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။ " + self + " အနေဖြင့်လည်း ဝမ်းနည်းကြေကွဲစွာဖြင့် ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။"
         };
         const mmMonths=["ဇန်နဝါရီ","ဖေဖော်ဝါရီ","မတ်","ဧပြီ","မေ","ဇွန်","ဇူလိုင်","သြဂုတ်","စက်တင်ဘာ","အောက်တိုဘာ","နိုဝင်ဘာ","ဒီဇင်ဘာ"];
         const gd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inv.date || "");
@@ -2956,9 +3000,9 @@ const ANIMATION_MODES = [
         const dateText = [inv.myanmarDate, gregText].filter(Boolean).join(" ");
         const placeText = [inv.venue, inv.venueAddress ? "(" + inv.venueAddress + ")" : ""].filter(Boolean).join(" ");
         return (typeIntro[inv.eventType] || inv.message) +
-          "\nချစ်ခင်လေးစားရပါသော ဆွေမျိုးမိတ်သင်္ဂဟ အပေါင်းတို့ခင်ဗျာ — အခမ်းအနားကျင်းပမည့် နေ့ရက်မှာ " + dateText + " ဖြစ်ပြီး" + (inv.time ? "၊ အချိန် " + inv.time + " တွင်" : "") + (placeText ? " " + placeText + " ၌" : "") + " ကျင်းပပြုလုပ်မည် ဖြစ်ပါသည်။" +
-          "\nမိတ်ဆွေတို့၏ ကြွရောက်ချီးမြှင့်မှုသည် မိသားစုအတွက် အထူးဂုဏ်ယူဝမ်းမြောက်ဖွယ် ဖြစ်ပါသဖြင့် မပျက်မကွက် ကြွရောက်ပေးပါရန် လှိုက်လှဲနွေးထွေးစွာ ဖိတ်ကြားအပ်ပါသည်။" +
-          "\nနောက်ဆုံးအနေဖြင့် အောက်ဘက်ရှိ RSVP Form ထဲတွင် တက်ရောက်မည့်လူဦးရေနှင့် မင်္ဂလာဆုမွန်ကောင်းစကားလေးများ ရေးသားပေးပို့ခဲ့ကြပါရန် မေတ္တာရပ်ခံ ဖိတ်ခေါ်အပ်ပါတယ်ရှင်။";
+          "\nချစ်ခင်လေးစားရပါသော ဆွေမျိုးမိတ်သင်္ဂဟ အပေါင်းတို့ခင်ဗျာ — အခမ်းအနားကျင်းပမည့် နေ့ရက်မှာ " + dateText + " ဖြစ်ပြီး" + (inv.time ? "၊ အချိန် " + inv.time + " တွင်" : "") + (placeText ? " " + placeText + " ၌" : "") + " ကျင်းပပြုလုပ်မည် ဖြစ်ပါသည်" + polite + "။" +
+          "\nမိတ်ဆွေတို့၏ ကြွရောက်ချီးမြှင့်မှုသည် မိသားစုအတွက် အထူးဂုဏ်ယူဝမ်းမြောက်ဖွယ် ဖြစ်ပါသဖြင့် မပျက်မကွက် ကြွရောက်ပေးပါရန် " + self + " လှိုက်လှဲနွေးထွေးစွာ ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။" +
+          "\nနောက်ဆုံးအနေဖြင့် အောက်ဘက်ရှိ RSVP Form ထဲတွင် တက်ရောက်မည့်လူဦးရေနှင့် မင်္ဂလာဆုမွန်ကောင်းစကားလေးများ ရေးသားပေးပို့ခဲ့ကြပါရန် မေတ္တာရပ်ခံ ဖိတ်ခေါ်အပ်ပါတယ်�" + polite + "။";
       }
 
       function filledMcNames(inv) {
@@ -2983,11 +3027,24 @@ const ANIMATION_MODES = [
         if (inv.myanmarDate && !sc.includes(normForCheck(inv.myanmarDate))) return false;
         return true;
       }
+      function scriptGenderMatches(script, gender) {
+        const t = String(script || "");
+        if (gender === "male") {
+          if (/ကျွန်မ|ရှင့်|ပါတယ်ရှင်|ပါစေရှင်|မယ်ရှင်|ပါရှင်/.test(t)) return false;
+          return /ကျွန်တော်|ခင်ဗျာ/.test(t);
+        }
+        if (/ကျွန်တော်/.test(t)) return false;
+        return /ကျွန်မ|ရှင့်/.test(t);
+      }
       async function generateGeminiMcScript() {
         syncFormToState();
+        const voice = selectedMcVoice();
+        const gender = mcVoiceGender(voice);
         if (!isPremiumAccount()) {
-          currentInvite.audio.mcScript = buildLocalFallbackMcScript(currentInvite);
+          currentInvite.audio.mcScript = buildLocalFallbackMcScript(currentInvite, gender);
+          currentInvite.audio.mcScriptGender = gender;
           document.getElementById("inp-mc-script").value = currentInvite.audio.mcScript;
+          updateMcScriptGenderUI();
           showUpgrade("AI MC Script (Free မှာ အခြေခံ Script ဖြည့်ပေးထားပါတယ်)");
           updateSizeMeter();
           return;
@@ -3008,18 +3065,22 @@ const ANIMATION_MODES = [
           try {
             res = await fetch(INVITE_WORKER+"/invite-script",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({
               names, date:([inv.myanmarDate, inv.date, inv.time].filter(Boolean).join(" ")).trim(),
-              venue:((inv.venue||"")+" "+(inv.venueAddress||"")).trim(), category:inv.eventType||"wedding"})});
+              venue:((inv.venue||"")+" "+(inv.venueAddress||"")).trim(), category:inv.eventType||"wedding", voice, gender})});
           } finally { clearTimeout(timer); }
           const data = await res.json().catch(()=>({}));
           if(!res.ok||!data.script) throw new Error("script "+res.status);
           if (!scriptMatchesFilled(inv, data.script)) throw new Error("script_mismatch");
+          if (!scriptGenderMatches(data.script, gender)) throw new Error("script_gender_mismatch");
           inv.audio.mcScript = data.script;
+          inv.audio.mcScriptGender = gender;
           showToast("AI MC Script ရေးသားပြီးပါပြီ။ ဖြည့်ထားတဲ့ အချက်အလက်နဲ့ တိုက်စစ်ပြီးပါပြီ။","success");
         } catch(e) {
-          inv.audio.mcScript = buildLocalFallbackMcScript(inv);
-          showToast(e && e.message === "script_mismatch" ? "AI Script က ဖြည့်ထားတာနဲ့ မကိုက်လို့ အတိအကျ Built-in Script ဖြည့်ပေးလိုက်ပါပြီ။" : e && e.name === "AbortError" ? "AI ကြာနေလို့ Built-in MC Script ကို ချက်ချင်း ဖြည့်ပေးလိုက်ပါပြီ။" : "Built-in မြန်မာ MC Script ကို ဖြည့်ပေးလိုက်ပါပြီ။","info");
+          inv.audio.mcScript = buildLocalFallbackMcScript(inv, gender);
+          inv.audio.mcScriptGender = gender;
+          showToast(e && e.message === "script_gender_mismatch" ? "AI Script က ရွေးထားတဲ့ အသံ ကျား/မ ပုံစံနဲ့ မကိုက်လို့ အသံနဲ့ကိုက်တဲ့ Built-in Script ဖြည့်ပေးလိုက်ပါပြီ။" : e && e.message === "script_mismatch" ? "AI Script က ဖြည့်ထားတာနဲ့ မကိုက်လို့ အတိအကျ Built-in Script ဖြည့်ပေးလိုက်ပါပြီ။" : e && e.name === "AbortError" ? "AI ကြာနေလို့ Built-in MC Script ကို ချက်ချင်း ဖြည့်ပေးလိုက်ပါပြီ။" : "Built-in မြန်မာ MC Script ကို ဖြည့်ပေးလိုက်ပါပြီ။","info");
         } finally {
           document.getElementById("inp-mc-script").value = inv.audio.mcScript;
+          updateMcScriptGenderUI();
           btn.disabled=false;
           btn.innerHTML='<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်';
           refreshIcons(); updateSizeMeter();
@@ -3526,7 +3587,7 @@ const ANIMATION_MODES = [
         document.getElementById("inp-mc-vol").value = a.mcVolume != null ? a.mcVolume : 95;
         document.getElementById("val-mc-vol").textContent = (a.mcVolume != null ? a.mcVolume : 95) + "%";
         document.getElementById("inp-mc-script").value = a.mcScript || "";
-        { const mv=document.getElementById("inp-mc-voice"); if(mv) mv.value=["free_female","free_male","thiri","aung","thandar","aung2"].includes(a.mcVoice)?a.mcVoice:"free_female"; }
+        { const mv=document.getElementById("inp-mc-voice"); if(mv) mv.value=["free_female","free_male","thiri","aung","thandar","aung2"].includes(a.mcVoice)?a.mcVoice:"free_female"; if(currentInvite&&currentInvite.audio&&!currentInvite.audio.mcScriptGender) currentInvite.audio.mcScriptGender=detectMcScriptGender(a.mcScript||""); renderVoiceHighlight(); }
         
         document.getElementById("inp-mc-loop").checked = !!a.mcLoop;
         updateMcAudioStatusUI();
@@ -3612,6 +3673,7 @@ const ANIMATION_MODES = [
         inv.audio.mcScript = document.getElementById("inp-mc-script").value.trim();
         inv.audio.mcVoice = (document.getElementById("inp-mc-voice")||{}).value || inv.audio.mcVoice || "free_female";
         if (!isPremiumAccount() && PREMIUM_MC_VOICES.includes(inv.audio.mcVoice)) inv.audio.mcVoice = freeVoiceFor(inv.audio.mcVoice);
+        inv.audio.mcScriptGender = detectMcScriptGender(inv.audio.mcScript) || inv.audio.mcScriptGender || "";
         inv.audio.mcLoop = document.getElementById("inp-mc-loop").checked;
 
         if (currentUser) {
@@ -5763,6 +5825,8 @@ const ANIMATION_MODES = [
         document.getElementById("inp-mc-voice")?.addEventListener("change",(e)=>{ if(currentInvite&&currentInvite.audio) currentInvite.audio.mcVoice=e.target.value; renderVoiceHighlight(); });
         document.getElementById("btn-stop-mc-sample")?.addEventListener("click", () => { stopFreeMcVoice(); setMcStatus("အသံနမူနာ ရပ်ထားပါပြီ"); });
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
+        document.getElementById("btn-regen-mc-script-gender")?.addEventListener("click", generateGeminiMcScript);
+        document.getElementById("inp-mc-script")?.addEventListener("input", () => { if(currentInvite&&currentInvite.audio) currentInvite.audio.mcScriptGender = detectMcScriptGender(document.getElementById("inp-mc-script").value) || ""; updateMcScriptGenderUI(); });
         let mcRecorder=null, mcChunks=[];
         document.getElementById("btn-record-mc").addEventListener("click", async (e)=>{
           if(mcRecorder && mcRecorder.state==="recording"){ mcRecorder.stop(); e.target.textContent="အသံသွင်းမည်"; return; }

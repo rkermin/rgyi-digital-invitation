@@ -1846,6 +1846,16 @@
         updateMcScriptGenderUI();
       }
       function freeVoiceFor(v){ return (v==="aung"||v==="aung2"||v==="free_male") ? "free_male" : "free_female"; }
+      // Premium invite must always carry a Premium voice: old/missing/free
+      // mcVoice on a premium plan maps by gender (script gender wins), never
+      // silently Free. Used by publish + guest so link = Preview voice.
+      function premiumVoiceFor(inv){
+        const a=(inv&&inv.audio)||{}; const v=String(a.mcVoice||"").toLowerCase();
+        if(PREMIUM_MC_VOICES.includes(v)) return v;
+        const g=a.mcScriptGender||detectMcScriptGender(a.mcScript||"")||mcVoiceGender(v);
+        return g==="male" ? "aung" : "thiri";
+      }
+      function normalizePremiumVoice(inv){ if(inv&&inviteIsPremium(inv)){ inv.audio=inv.audio||{}; inv.audio.mcVoice=premiumVoiceFor(inv);} return inv; }
       function renderMcVoiceUI() {
         const sel = document.getElementById("inp-mc-voice");
         const note = document.getElementById("mc-voice-plan-note");
@@ -3186,22 +3196,23 @@ const ANIMATION_MODES = [
         const male=(v==="free_male"||v==="aung"||v==="aung2");
         if (!premiumRoute && PREMIUM_MC_VOICES.includes(v)) v=freeVoiceFor(v);
         if (premiumRoute && !PREMIUM_MC_VOICES.includes(v)) v=male?"aung":"thiri";
-        const label=labelOverride||(premiumRoute?("👑 Premium MC အသံ ("+v+")"):("Free MC အသံ ("+(male?"အမျိုးသား":"အမျိုးသမီး")+")"));
+        const label=labelOverride||(premiumRoute?(MC_VOICE_LABELS[v]||("👑 Premium MC အသံ ("+v+")")):("Free MC အသံ ("+(male?"အမျိုးသား":"အမျိုးသမီး")+")"));
         setMcStatus(label+" ထုတ်နေပြီ…");
         if (premiumRoute) {
           // Chunked Premium: first sentence ASAP, prefetch rest in parallel
           // while playing. Per-chunk retry once, then that chunk only falls
           // back to Free (never whole script silently).
           const pChunks=premiumMcChunks(t);
-          const fetchChunk=async(chunk)=>{
-            const key=v+"|"+chunk;
+          const fetchChunk=async(chunk,voiceName)=>{
+            const vv=voiceName||v;
+            const key=vv+"|"+chunk;
             if(premiumMcCache.has(key)) return premiumMcCache.get(key);
             let lastErr;
-            for(let attempt=0;attempt<2;attempt++){
+            for(let attempt=0;attempt<3;attempt++){
               try{
                 const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
                 let res;
-                try{res=await fetch(INVITE_WORKER+"/invite-tts",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({text:chunk,voice:v})});}
+                try{res=await fetch(INVITE_WORKER+"/invite-tts",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({text:chunk,voice:vv})});}
                 finally{clearTimeout(timer);}
                 if(!res.ok)throw new Error("tts "+res.status);
                 const blob=await res.blob();
@@ -3232,21 +3243,19 @@ const ANIMATION_MODES = [
                 try{URL.revokeObjectURL(a.src);}catch(e){}
               }
             }else{
-              anyFree=true;
-              setMcStatus("👑 Premium အပိုင်း "+(i+1)+" မရလို့ Free အသံနဲ့ ဖွင့်နေပြီ…");
-              showToast("Premium အပိုင်း "+(i+1)+" မရလို့ အဲဒီအပိုင်းပဲ Free အသံနဲ့ ဖွင့်ပေးထားပါတယ်။","warn");
-              for(const fc of freeTtsChunks(pChunks[i])){
-                if(freeTtsStopped)return;
-                try{
-                  const fr=await fetch(INVITE_WORKER+"/invite-tts-free?q="+encodeURIComponent(fc));
-                  if(!fr.ok)throw new Error("free "+fr.status);
-                  await playMcBlobWebAudio(await fr.blob(), vol, male?0.80:1, "Free MC အသံ အပိုင်း "+(i+1)+"/"+pChunks.length);
-                }catch(e3){ if(!freeTtsStopped) speakFallback(fc,vol,male,"Free MC အသံ"); }
+              // Premium invite: NEVER fall to Free voice (timbre change).
+              // Last resort = same-gender Premium backup voice only.
+              const backupVoice={thiri:"thandar",thandar:"thiri",aung:"aung2",aung2:"aung"}[v];
+              let played=false;
+              if(backupVoice){
+                setMcStatus((MC_VOICE_LABELS[v]||v)+" အပိုင်း "+(i+1)+" မရလို့ "+(MC_VOICE_LABELS[backupVoice]||backupVoice)+" နဲ့ ဖွင့်နေပြီ…");
+                try{ const bb=await fetchChunk(pChunks[i],backupVoice); await playMcBlobWebAudio(bb, vol, 1, (MC_VOICE_LABELS[backupVoice]||backupVoice)+" အပိုင်း "+(i+1)+"/"+pChunks.length); played=true; anyPremium=true; }catch(e3){}
               }
+              if(!played){ anyFree=true; setMcStatus("👑 Premium အသံ အပိုင်း "+(i+1)+" ဖွင့်မရပါ — ခဏနေ ပြန်စမ်းပါ"); showToast("Premium အသံ ခဏ မရသေးပါ။ Free အသံနဲ့ မပြောင်းဘဲ ရပ်ထားပါတယ်။","warn"); }
             }
           }
           AudioEngine.duckMusic(false);
-          setMcStatus(label+(anyFree?" ဖွင့်ပြီးပါပြီ (အချို့အပိုင်း Free)":" ဖွင့်ပြီးပါပြီ"));
+          setMcStatus(label+(anyFree?" ဖွင့်ပြီးပါပြီ (အချို့အပိုင်း မရပါ)":" ဖွင့်ပြီးပါပြီ"));
           return;
         }
         if(freeTtsStopped)return;
@@ -3531,7 +3540,7 @@ const ANIMATION_MODES = [
         document.getElementById("inp-mc-vol").value = a.mcVolume != null ? a.mcVolume : 95;
         document.getElementById("val-mc-vol").textContent = (a.mcVolume != null ? a.mcVolume : 95) + "%";
         document.getElementById("inp-mc-script").value = a.mcScript || "";
-        { const mv=document.getElementById("inp-mc-voice"); if(mv) mv.value=["free_female","free_male","thiri","aung","thandar","aung2"].includes(a.mcVoice)?a.mcVoice:"free_female"; if(currentInvite&&currentInvite.audio&&!currentInvite.audio.mcScriptGender) currentInvite.audio.mcScriptGender=detectMcScriptGender(a.mcScript||""); renderVoiceHighlight(); }
+        { const mv=document.getElementById("inp-mc-voice"); if(mv) mv.value=["free_female","free_male","thiri","aung","thandar","aung2"].includes(a.mcVoice)?a.mcVoice:(inviteIsPremium(inv)?premiumVoiceFor(inv):"free_female"); if(inviteIsPremium(inv)&&!PREMIUM_MC_VOICES.includes(mv.value)) mv.value=premiumVoiceFor(inv); if(currentInvite&&currentInvite.audio&&!currentInvite.audio.mcScriptGender) currentInvite.audio.mcScriptGender=detectMcScriptGender(a.mcScript||""); renderVoiceHighlight(); }
         
         document.getElementById("inp-mc-loop").checked = !!a.mcLoop;
         updateMcAudioStatusUI();
@@ -3616,7 +3625,8 @@ const ANIMATION_MODES = [
         inv.audio.mcVolume = Number(document.getElementById("inp-mc-vol").value);
         inv.audio.mcScript = document.getElementById("inp-mc-script").value.trim();
         inv.audio.mcVoice = (document.getElementById("inp-mc-voice")||{}).value || inv.audio.mcVoice || "free_female";
-        if (!isPremiumAccount() && PREMIUM_MC_VOICES.includes(inv.audio.mcVoice)) inv.audio.mcVoice = freeVoiceFor(inv.audio.mcVoice);
+        if (!isPremiumAccount() && !isOwnerAccount() && PREMIUM_MC_VOICES.includes(inv.audio.mcVoice)) inv.audio.mcVoice = freeVoiceFor(inv.audio.mcVoice);
+        if (isOwnerAccount() || isPremiumAccount()) inv.audio.mcVoice = premiumVoiceFor(inv);
         inv.audio.mcScriptGender = detectMcScriptGender(inv.audio.mcScript) || inv.audio.mcScriptGender || "";
         inv.audio.mcLoop = document.getElementById("inp-mc-loop").checked;
 
@@ -4222,6 +4232,9 @@ const ANIMATION_MODES = [
           renderPlanUI();
         }
 
+        // Publish always saves current Premium voice with premium plan so
+        // guest link plays exactly the Preview/sample voice.
+        if (currentInvite.plan === "premium") normalizePremiumVoice(currentInvite);
         // Auto-compress images first
         currentInvite = await ensureUnderFirestoreLimit(currentInvite);
         updateSizeMeter();
@@ -4875,6 +4888,7 @@ const ANIMATION_MODES = [
 
       function openGuestViewer(inv, previewFlag) {
         window.__guestCoverOpened = false;
+        normalizePremiumVoice(inv);
         activeGuestInvite = inv;
         isPreviewMode = !!previewFlag;
         AudioEngine.stop();

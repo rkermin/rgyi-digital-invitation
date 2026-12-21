@@ -4836,6 +4836,10 @@ const ANIMATION_MODES = [
 
         let found = null;
         let errReason = "";
+        // Start Firebase SDK + anonymous auth in parallel with the REST
+        // preload: live rules deny unauthenticated REST reads (403), so the
+        // SDK path must be ready the moment REST fails — no serial wait.
+        const firebaseReady = initFirebase();
 
         // 1. Fast-Path: Direct Firestore REST API (no SDK WebChannel delay — 3x-5x faster!)
         try {
@@ -4857,8 +4861,13 @@ const ANIMATION_MODES = [
           }
         } catch (restErr) {
           // 2. Fallback to Firebase SDK if REST fails (lazy-load SDK now if not loaded yet)
-          if (!db) {
-            await initFirebase();
+          await firebaseReady;
+          // Wait for anonymous/Google auth so the SDK read is not denied.
+          if (typeof firebase !== "undefined" && firebase.auth && !firebase.auth().currentUser) {
+            await Promise.race([
+              firebase.auth().signInAnonymously().catch(() => null),
+              new Promise(r => setTimeout(r, 4000))
+            ]);
           }
           if (db) {
             try {

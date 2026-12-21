@@ -1009,6 +1009,16 @@
               </label>
             </div>
             <div id="mc-voice-plan-note" class="text-[11px] text-slate-400"></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-slate-400 mr-1">အသံနမူနာ နားထောင်ရန်:</span>
+              <button type="button" class="mc-sample-btn px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 text-[11px] font-semibold" data-voice="free_female">▶ Free အမျိုးသမီး</button>
+              <button type="button" class="mc-sample-btn px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 text-[11px] font-semibold" data-voice="free_male">▶ Free အမျိုးသား</button>
+              <button type="button" class="mc-sample-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-200 text-[11px] font-semibold" data-voice="thiri">▶ 👑 သီရိ</button>
+              <button type="button" class="mc-sample-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-200 text-[11px] font-semibold" data-voice="aung">▶ 👑 အောင်</button>
+              <button type="button" class="mc-sample-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-200 text-[11px] font-semibold" data-voice="thandar">▶ 👑 သန္တာ</button>
+              <button type="button" class="mc-sample-btn px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-amber-200 text-[11px] font-semibold" data-voice="aung2">▶ 👑 အောင် ၂</button>
+              <button type="button" id="btn-stop-mc-sample" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400/40 text-rose-200 text-[11px] font-semibold">⏹ ရပ်မည်</button>
+            </div>
             <div id="mc-api-error-box" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-[11px] text-rose-200 leading-relaxed break-words"></div>
 
             <div>
@@ -2918,14 +2928,14 @@ const ANIMATION_MODES = [
       function stopFreeMcVoice(){freeTtsStopped=true;if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();AudioEngine.duckMusic(false);}
       function speakFallback(text,vol,male){if(!window.speechSynthesis){setMcStatus("MC အသံ ဖွင့်မရပါ");return;}const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.pitch=male?0.75:1.05;u.volume=vol!=null?vol:0.95;const vs=speechSynthesis.getVoices().filter(x=>/my|burmese/i.test(x.lang+" "+x.name));const v=vs.find(x=>male?/male|thiha|aung/i.test(x.name):/female|nilar|thiri/i.test(x.name))||vs[0];if(v)u.voice=v;u.onstart=()=>AudioEngine.duckMusic(true);u.onend=()=>AudioEngine.duckMusic(false);u.onerror=()=>AudioEngine.duckMusic(false);speechSynthesis.speak(u);}
       const INVITE_WORKER="https://r-gyi-ai-worker.rgyi.workers.dev";
-      async function playFreeMcVoice(text,vol,voice,premiumRoute){
+      async function playFreeMcVoice(text,vol,voice,premiumRoute,labelOverride){
         stopFreeMcVoice();freeTtsStopped=false;
         const t=(text||"").trim().slice(0,1000);if(!t)return;
         let v=voice||(document.getElementById("inp-mc-voice")||{}).value||(currentInvite&&currentInvite.audio&&currentInvite.audio.mcVoice)||"free_female";
         const male=(v==="free_male"||v==="aung"||v==="aung2");
         if (!premiumRoute && PREMIUM_MC_VOICES.includes(v)) v=freeVoiceFor(v);
         if (premiumRoute && !PREMIUM_MC_VOICES.includes(v)) v=male?"aung":"thiri";
-        const label=premiumRoute?("👑 Premium MC အသံ ("+v+")"):("Free MC အသံ ("+(male?"အမျိုးသား":"အမျိုးသမီး")+")");
+        const label=labelOverride||(premiumRoute?("👑 Premium MC အသံ ("+v+")"):("Free MC အသံ ("+(male?"အမျိုးသား":"အမျိုးသမီး")+")"));
         setMcStatus(label+" ထုတ်နေပြီ…");
         if (premiumRoute) try{
           const cacheKey=v+"|"+t;
@@ -5470,6 +5480,19 @@ const ANIMATION_MODES = [
         // Gemini AI MC buttons
         document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;const prem=isPremiumAccount();playFreeMcVoice(t,0.95,null,prem);showToast(prem?"👑 Premium MC အသံကောင်း ထုတ်နေပြီ။":"Free MC အသံ ထုတ်နေပြီ။ 👑 အသံကောင်းက Premium အတွက်ပါ။","success");});
         document.getElementById("btn-stop-mc-voice")?.addEventListener("click",stopFreeMcVoice);
+        // Voice samples: fixed short line via each voice's real route.
+        // Free users may hear Premium samples (upsell) — cached, short text
+        // only; choosing a Premium voice for real MC stays locked for Free.
+        const MC_SAMPLE_TEXT = "မင်္ဂလာပါ။ R Gyi-Digital Invitation မှ ကြိုဆိုပါတယ်။ ဒါက MC အသံနမူနာ ဖြစ်ပါတယ်။";
+        const MC_SAMPLE_LABELS = { free_female:"▶ Free အမျိုးသမီးအသံ နမူနာ", free_male:"▶ Free အမျိုးသားအသံ နမူနာ", thiri:"▶ 👑 သီရိ Premium အသံ နမူနာ", aung:"▶ 👑 အောင် Premium အသံ နမူနာ", thandar:"▶ 👑 သန္တာ Premium အသံ နမူနာ", aung2:"▶ 👑 အောင် ၂ Premium အသံ နမူနာ" };
+        document.querySelectorAll(".mc-sample-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const v = btn.dataset.voice;
+            const premiumSample = PREMIUM_MC_VOICES.includes(v);
+            playFreeMcVoice(MC_SAMPLE_TEXT, 0.95, v, premiumSample, MC_SAMPLE_LABELS[v]);
+          });
+        });
+        document.getElementById("btn-stop-mc-sample")?.addEventListener("click", () => { stopFreeMcVoice(); setMcStatus("အသံနမူနာ ရပ်ထားပါပြီ"); });
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
         let mcRecorder=null, mcChunks=[];
         document.getElementById("btn-record-mc").addEventListener("click", async (e)=>{

@@ -529,9 +529,14 @@
       <!-- Free / Premium Plan -->
       <div id="plan-card" class="mb-5 glass-card rounded-2xl p-4 sm:p-5 border border-amber-400/30">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm font-bold text-amber-300 flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4"></i> Free / Premium Plan</h2>
+          <button type="button" id="btn-plan-details" class="text-sm font-bold text-amber-300 flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4"></i> Premium ဝယ်ရင် ဒါရမယ် <span id="plan-details-arrow">▾</span></button>
           <span id="plan-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-200">Free</span>
         </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-toggle-key" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Premium Key ထည့်ရန်</button>
+          <a href="https://t.me/rgyi_digital_agency_bot" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs text-center">Premium Key ဝယ်ယူရန်</a>
+        </div>
+        <div id="plan-details" class="hidden mt-3">
         <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
           <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
             <div class="font-bold text-slate-200 mb-1">Free <span id="free-quota-text" class="text-amber-300"></span></div>
@@ -549,7 +554,6 @@
         <div id="plan-upgrade-box" class="mt-3 flex flex-col sm:flex-row gap-2">
           <input id="inp-credit-key" type="text" placeholder="Credit Key (RGYI-CR-XXXXXX-XXXXXX)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase outline-none focus:border-amber-400" />
           <button id="btn-redeem-credit" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Credit ဖြည့်မည်</button>
-          <a href="https://t.me/rgyi_digital_agency_bot" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs text-center">Telegram မှ ဝယ်ရန်</a>
         </div>
         <p class="text-[11px] text-slate-400 mt-2">Credit အနည်းဆုံး 50 credits (၅၀,၀၀၀ ကျပ်) က စဝယ်ရမယ် — Premium ဖိတ်စာ ၅ စောင်စာ။ Credit သက်တမ်း မကုန်ပါ။</p>
         <div id="plan-logo-box" class="mt-3 rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
@@ -564,6 +568,7 @@
             </label>
             <button id="btn-remove-logo" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-semibold">ဖျက်မည်</button>
           </div>
+        </div>
         </div>
       </div>
 
@@ -1641,11 +1646,8 @@
         return added;
       }
       function showUpgrade(feature) {
-        showToast("👑 " + feature + " က Premium feature ပါ။ Credit ဖြည့်ပြီး Premium ဖြင့် ထုတ်မည် ဖွင့်ပါ (သို့) Telegram မှ ဝယ်ယူပါ။", "warn");
-        const card = document.getElementById("plan-card");
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-        const inp = document.getElementById("inp-credit-key");
-        if (inp && !isPremiumAccount()) setTimeout(() => inp.focus(), 450);
+        // Small toast only — no ad popup, no scroll hijack on tab taps.
+        showToast("👑 " + feature + " က Premium ပါ။ အပေါ်က 'Premium ဝယ်ရင် ဒါရမယ်' မှာ ကြည့်နိုင်ပါတယ်။", "warn");
       }
       function basicDesignFor(cat) {
         return DESIGNS_200.find(d => d.category === cat && d.style !== "Premium") || DESIGNS_200[0];
@@ -5119,6 +5121,20 @@ const ANIMATION_MODES = [
         document.getElementById("btn-google-login")?.addEventListener("click", handleGoogleLogin);
         document.getElementById("inp-premium-publish")?.addEventListener("change", () => {
           enforcePlanLimits(); renderPlanUI(); renderDesignsCatalog(); persistInviteDraft();
+        });
+        const togglePlanDetails = (forceOpen) => {
+          const d = document.getElementById("plan-details");
+          const arrow = document.getElementById("plan-details-arrow");
+          if (!d) return;
+          const open = forceOpen === true ? true : d.classList.contains("hidden");
+          d.classList.toggle("hidden", !open);
+          if (arrow) arrow.textContent = open ? "▴" : "▾";
+        };
+        document.getElementById("btn-plan-details")?.addEventListener("click", () => togglePlanDetails());
+        document.getElementById("btn-toggle-key")?.addEventListener("click", () => {
+          togglePlanDetails(true);
+          const inp = document.getElementById("inp-credit-key");
+          if (inp) setTimeout(() => inp.focus(), 150);
         });
         document.getElementById("btn-redeem-credit")?.addEventListener("click", async () => {
           const inp = document.getElementById("inp-credit-key");

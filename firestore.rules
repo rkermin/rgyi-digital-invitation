@@ -1,0 +1,61 @@
+rules_version = '2';
+// R Gyi-Digital Invitation — deploy in Firebase console (project rgyi-invitation)
+// Firestore Database > Rules. NOTE: Master/reseller username login is not
+// Firebase Auth, so admin-only key creation cannot be enforced by rules
+// until the owner also signs in with Google and his UID is added below.
+// Replace OWNER_UID with the owner's Firebase Auth UID after first Google
+// sign-in, then key creation/revoke/topup become owner-only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.uid == "OWNER_UID"; }
+
+    // Guest invitations: anyone with the link can read; signed-in
+    // (incl. anonymous) studio users write. RSVP subcollection append-only.
+    match /invitations/{inviteId} {
+      allow read: if true;
+      allow write: if signedIn();
+      match /rsvps/{rsvpId} {
+        allow read, create: if true;
+        allow update, delete: if isOwner();
+      }
+      match /photo_items/{itemId} {
+        allow read: if true;
+        allow write: if signedIn();
+      }
+      match /audio_chunks/{chunkId} {
+        allow read: if true;
+        allow write: if signedIn();
+      }
+    }
+
+    // Credit account: a Google user reads/writes only their own doc.
+    // Balance changes happen in client transactions (redeem/publish);
+    // owner can read all and top up / unlock devices.
+    match /users/{uid} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow delete: if isOwner();
+    }
+
+    // Credit keys are stored by SHA-256 hash of the key. A signed-in user
+    // may redeem (unused -> used) exactly once; creation/revoke owner-only
+    // once OWNER_UID is set. Until then creation stays signed-in so the
+    // Master username login keeps working — set OWNER_UID to close this.
+    match /credit_keys/{keyHash} {
+      allow read: if signedIn();
+      allow create: if isOwner() || signedIn();
+      allow update: if isOwner() ||
+        (signedIn() && resource.data.status == "unused" &&
+         request.resource.data.status == "used" &&
+         request.resource.data.credits == resource.data.credits);
+      allow delete: if isOwner();
+    }
+
+    // Legacy studio settings (master/resellers). Tighten after owner
+    // Google sign-in is in place.
+    match /saas_settings/{docId} {
+      allow read, write: if signedIn();
+    }
+  }
+}

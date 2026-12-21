@@ -387,6 +387,13 @@
           <p class="text-xs text-slate-400 mt-1">Myanmar Luxury E-Invitation Studio</p>
         </div>
 
+        <button id="btn-google-login" type="button" class="w-full py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-lg transition flex items-center justify-center gap-2.5 mb-3">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          <span>Google (Gmail) ဖြင့် ဝင်မည်</span>
+        </button>
+        <p class="text-[11px] text-slate-400 text-center mb-4">Gmail နဲ့ ဝင်ရုံပဲ — အကောင့် အလိုအလျောက် ဖွင့်ပေးမယ် · Free ဖိတ်စာ ၃ စောင် အခမဲ့</p>
+        <div class="flex items-center gap-3 mb-4"><div class="flex-1 h-px bg-slate-800"></div><span class="text-[10px] text-slate-500">သို့မဟုတ် Username ဖြင့်</span><div class="flex-1 h-px bg-slate-800"></div></div>
+
         <form id="login-form" class="space-y-4" autocomplete="off">
           <div>
             <label for="login-username" class="block text-xs font-semibold text-amber-200/90 mb-1.5">Username (အသုံးပြုသူအမည်)</label>
@@ -418,7 +425,7 @@
         <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-col gap-3 items-center">
           
           <p class="text-[11px] text-slate-500 text-center">
-            အကောင့်ဖွင့်ရန် ဆက်သွယ်ရန် — R Gyi-Digital Invitation (09796992811)
+            အကူအညီလိုရင် ဆက်သွယ်ရန် — R Gyi-Digital Invitation (09796992811)
           </p>
         </div>
       </div>
@@ -527,19 +534,24 @@
         </div>
         <div class="grid sm:grid-cols-2 gap-3 text-xs leading-relaxed">
           <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
-            <div class="font-bold text-slate-200 mb-1">Free</div>
-            <div class="text-slate-400">အခြေခံ ဒီဇိုင်းများ · R Gyi-Digital Agency watermark + ဆက်သွယ်ရန် CTA ပါမည်</div>
+            <div class="font-bold text-slate-200 mb-1">Free <span id="free-quota-text" class="text-amber-300"></span></div>
+            <div class="text-slate-400">ပထမဆုံး ဖိတ်စာ ၃ စောင် အခမဲ့ · အခြေခံ ဒီဇိုင်းများ · R Gyi watermark + ဆက်သွယ်ရန် CTA ပါမည် · Free MC အသံ</div>
           </div>
           <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3">
-            <div class="font-bold text-amber-200 mb-1">👑 Premium</div>
-            <div class="text-slate-300">Watermark မပါ · ဒီဇိုင်းအားလုံး · AI Design + AI MC အသံ အပြည့် · ကိုယ်ပိုင် Logo/Ad ပုံ တင်နိုင်သည်</div>
+            <div class="font-bold text-amber-200 mb-1">👑 Premium <span id="credit-balance-text" class="text-amber-100"></span></div>
+            <div class="text-slate-300">ဖိတ်စာ ၁ စောင် = 10 credits (၁၀,၀၀၀ ကျပ်) · Watermark မပါ · ဒီဇိုင်းအားလုံး · AI Design + MC အသံကောင်း · ကိုယ်ပိုင် Logo</div>
           </div>
         </div>
+        <label id="premium-publish-row" class="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-slate-900/70 border border-amber-400/30 p-3 cursor-pointer">
+          <span class="text-xs text-slate-200">ဒီဖိတ်စာကို Premium ဖြင့် ထုတ်မည် <span class="text-amber-300 font-bold">(10 credits ဖြတ်မည်)</span><span class="block text-[11px] text-slate-400 mt-0.5">ပိတ်ထားရင် Free အဖြစ် ထုတ်မယ် (Free ကျန်သေးရင်)။ ထုတ်ပြီးသား Premium ကို ပြန်ပြင်ရင် ထပ်မဖြတ်ပါ။</span></span>
+          <input id="inp-premium-publish" type="checkbox" class="w-5 h-5 accent-amber-400 shrink-0" />
+        </label>
         <div id="plan-upgrade-box" class="mt-3 flex flex-col sm:flex-row gap-2">
-          <input id="inp-premium-code" type="text" placeholder="Premium Code (RGYI-INV-XXXXXX-XX)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase outline-none focus:border-amber-400" />
-          <button id="btn-unlock-premium" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Premium ဖွင့်မည်</button>
+          <input id="inp-credit-key" type="text" placeholder="Credit Key (RGYI-CR-XXXXXX-XXXXXX)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white uppercase outline-none focus:border-amber-400" />
+          <button id="btn-redeem-credit" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Credit ဖြည့်မည်</button>
           <a href="https://t.me/rgyi_digital_agency_bot" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs text-center">Telegram မှ ဝယ်ရန်</a>
         </div>
+        <p class="text-[11px] text-slate-400 mt-2">Credit အနည်းဆုံး 50 credits (၅၀,၀၀၀ ကျပ်) က စဝယ်ရမယ် — Premium ဖိတ်စာ ၅ စောင်စာ။ Credit သက်တမ်း မကုန်ပါ။</p>
         <div id="plan-logo-box" class="mt-3 rounded-2xl bg-slate-900/70 border border-slate-800 p-3">
           <div class="flex flex-wrap items-center gap-3">
             <img id="plan-logo-preview" alt="Custom logo" class="hidden w-14 h-14 rounded-xl object-contain bg-white/95 p-1 border border-amber-400/40" />
@@ -1143,11 +1155,20 @@
             <input id="inp-admin-preview-free" type="checkbox" class="w-5 h-5 accent-amber-400 shrink-0" />
           </label>
           <div class="flex flex-col sm:flex-row gap-2">
-            <button id="btn-gen-premium-code" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Premium Code ထုတ်မည်</button>
-            <input id="out-premium-code" type="text" readonly placeholder="ထုတ်ထားတဲ့ Code ဒီမှာပေါ်မယ်" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-amber-200 font-mono" />
-            <button id="btn-copy-premium-code" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-semibold text-xs">Copy</button>
+            <input id="inp-key-credits" type="number" min="50" step="10" value="50" class="w-28 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" title="Credits (အနည်းဆုံး 50)" />
+            <button id="btn-gen-credit-key" type="button" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-xs">Credit Key ထုတ်မည်</button>
+            <input id="out-credit-key" type="text" readonly placeholder="ထုတ်ထားတဲ့ Key ဒီမှာပေါ်မယ်" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-amber-200 font-mono" />
+            <button id="btn-copy-credit-key" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-semibold text-xs">Copy</button>
           </div>
-          <p class="text-[11px] text-slate-400">Code ကို ဝယ်သူ့ဆီ ပို့ပေးပါ။ ဝယ်သူက Studio ထိပ်က Premium Code နေရာမှာ ထည့်ဖွင့်ရပါမယ်။</p>
+          <p class="text-[11px] text-slate-400">Key တစ်ခုက တစ်ခါပဲ သုံးလို့ရတယ်။ ငွေလက်ခံပြီး အတည်ပြုပြီးမှ ဝယ်သူ့ဆီ ပို့ပေးပါ။ ဝယ်သူက Studio ထိပ်က Credit Key နေရာမှာ ထည့်ဖြည့်ရပါမယ်။</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="inp-topup-email" type="email" placeholder="ဝယ်သူ Gmail" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+            <input id="inp-topup-credits" type="number" min="10" step="10" value="50" class="w-28 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" title="Credits" />
+            <button id="btn-direct-topup" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">တိုက်ရိုက် ဖြည့်မည်</button>
+            <button id="btn-unlock-device" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-semibold text-xs">Device Lock ဖြုတ်မည်</button>
+          </div>
+          <button id="btn-refresh-keys" type="button" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-semibold text-xs">Key စာရင်း ပြန်ကြည့်မည်</button>
+          <div id="credit-keys-list" class="space-y-2 text-xs"></div>
         </div>
 
         <!-- Reseller List -->
@@ -1452,7 +1473,6 @@
         measurementId: "G-7WG0TXB9MQ"
       };
 
-      const DEFAULT_GEMINI_API_KEY = "";
       const DEFAULT_LIVE_URL = "https://rgyi-digital-invitation.netlify.app";
       const DEFAULT_PROMO = {
         name: "R Gyi-Digital Invitation",
@@ -1470,7 +1490,6 @@
         INVITES: "rgyi_invites_local_v3",
         PROMOS: "rgyi_promos_v3",
         RSVPS: "rgyi_rsvps_local_v3",
-        PREMIUM: "rgyi_invite_premium_v1",
         ADMIN_PREVIEW_FREE: "rgyi_invite_admin_preview_free_v1",
         CUSTOM_LOGO: "rgyi_invite_custom_logo_v1"
       };
@@ -1532,35 +1551,84 @@
             String(currentUser.username || "").toLowerCase() === "rgyi");
         } catch (e) { return false; }
       }
-      function getPremiumState() { return lsGet(LS_KEYS.PREMIUM, { unlocked: false }); }
+      // Credit account state (Google users). Master/reseller legacy accounts
+      // keep full Premium; Google users: Free 3 published, then 10 credits
+      // per Premium invitation. 1 credit = 1,000 MMK, min key 50 credits.
+      const FREE_INVITE_LIMIT = 3;
+      const PREMIUM_CREDIT_COST = 10;
+      const MIN_KEY_CREDITS = 50;
+      let accountState = null; // {uid,email,credits,freeUsed,deviceId}
+      function isGoogleUser() { return !!(currentUser && currentUser.role === "google"); }
+      function freeRemaining() {
+        if (!isGoogleUser()) return FREE_INVITE_LIMIT;
+        return Math.max(0, FREE_INVITE_LIMIT - ((accountState && accountState.freeUsed) || 0));
+      }
+      function creditBalance() { return (accountState && accountState.credits) || 0; }
+      function premiumPublishChosen() {
+        const tog = document.getElementById("inp-premium-publish");
+        return !!(tog && tog.checked);
+      }
       function isPremiumAccount() {
         if (isOwnerAccount()) return !lsGet(LS_KEYS.ADMIN_PREVIEW_FREE, false);
-        return !!getPremiumState().unlocked;
+        if (currentUser && currentUser.role === "reseller") return true;
+        if (isGoogleUser()) {
+          if (currentInvite && currentInvite.creditCharged) return true;
+          return premiumPublishChosen() && creditBalance() >= PREMIUM_CREDIT_COST;
+        }
+        return false;
       }
       function inviteIsPremium(inv) { return !!(inv && inv.plan === "premium"); }
+      async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
       const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-      function premiumCodeChecksum(body) {
-        let sum = 7;
-        for (let i = 0; i < body.length; i++) sum += (CODE_ALPHABET.indexOf(body[i]) + 3) * (i + 5);
-        return CODE_ALPHABET[sum % 31] + CODE_ALPHABET[Math.floor(sum / 31) % 31];
+      function randomCodeSegment(len) {
+        const buf = new Uint8Array(len);
+        crypto.getRandomValues(buf);
+        let out = "";
+        for (let i = 0; i < len; i++) out += CODE_ALPHABET[buf[i] % CODE_ALPHABET.length];
+        return out;
       }
-      function generatePremiumCode() {
-        let body = "";
-        const buf = new Uint8Array(6);
-        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
-        else for (let i = 0; i < 6; i++) buf[i] = Math.floor(Math.random() * 256);
-        for (let i = 0; i < 6; i++) body += CODE_ALPHABET[buf[i] % 31];
-        return "RGYI-INV-" + body + "-" + premiumCodeChecksum(body);
+      async function loadAccountState(uid) {
+        const ref = db.collection("users").doc(uid);
+        const doc = await ref.get();
+        if (doc.exists) { accountState = Object.assign({ uid: uid }, doc.data()); }
+        else {
+          accountState = { uid: uid, email: currentUser.email || "", name: currentUser.shopName || "",
+            credits: 0, freeUsed: 0, deviceId: getDeviceId(), createdAt: Date.now() };
+          await ref.set(accountState);
+        }
+        return accountState;
       }
-      function isValidPremiumCode(code) {
-        const m = /^RGYI-INV-([A-HJ-KM-NP-Z2-9]{6})-([A-HJ-KM-NP-Z2-9]{2})$/.exec(String(code || "").trim().toUpperCase());
-        return !!m && premiumCodeChecksum(m[1]) === m[2];
+      async function redeemCreditKey(rawKey) {
+        const key = String(rawKey || "").trim().toUpperCase();
+        if (!/^RGYI-CR-[A-HJ-KM-NP-Z2-9]{6}-[A-HJ-KM-NP-Z2-9]{6}$/.test(key)) throw new Error("Credit Key ပုံစံ မမှန်ပါ။");
+        if (!isGoogleUser() || !accountState) throw new Error("Credit ဖြည့်ဖို့ Google (Gmail) နဲ့ အရင် ဝင်ပါ။");
+        const hash = await sha256Hex(key);
+        const keyRef = db.collection("credit_keys").doc(hash);
+        const userRef = db.collection("users").doc(accountState.uid);
+        let added = 0;
+        await db.runTransaction(async (tx) => {
+          const kdoc = await tx.get(keyRef);
+          if (!kdoc.exists) throw new Error("Credit Key မတွေ့ပါ။ Key ပြန်စစ်ပါ။");
+          const k = kdoc.data();
+          if (k.status === "used") throw new Error("ဒီ Key က သုံးပြီးသား ဖြစ်ပါတယ်။");
+          if (k.status !== "unused") throw new Error("ဒီ Key က သုံးလို့ မရတော့ပါ။");
+          const udoc = await tx.get(userRef);
+          const cur = udoc.exists ? (udoc.data().credits || 0) : 0;
+          added = k.credits || 0;
+          tx.update(keyRef, { status: "used", redeemedBy: accountState.email || accountState.uid, redeemedAt: Date.now() });
+          tx.set(userRef, { credits: cur + added }, { merge: true });
+        });
+        accountState.credits = creditBalance() + added;
+        return added;
       }
       function showUpgrade(feature) {
-        showToast("👑 " + feature + " က Premium feature ပါ။ Premium Code ထည့်ပါ (သို့) Telegram မှ ဝယ်ယူပါ။", "warn");
+        showToast("👑 " + feature + " က Premium feature ပါ။ Credit ဖြည့်ပြီး Premium ဖြင့် ထုတ်မည် ဖွင့်ပါ (သို့) Telegram မှ ဝယ်ယူပါ။", "warn");
         const card = document.getElementById("plan-card");
         if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
-        const inp = document.getElementById("inp-premium-code");
+        const inp = document.getElementById("inp-credit-key");
         if (inp && !isPremiumAccount()) setTimeout(() => inp.focus(), 450);
       }
       function basicDesignFor(cat) {
@@ -1587,11 +1655,19 @@
             (premium ? "gold-gradient text-slate-950" : "bg-slate-800 text-slate-200");
         }
         const up = document.getElementById("plan-upgrade-box");
-        if (up) up.classList.toggle("hidden", premium);
+        if (up) up.classList.toggle("hidden", isOwnerAccount());
+        const fq = document.getElementById("free-quota-text");
+        if (fq) fq.textContent = isGoogleUser() ? "— ကျန် " + freeRemaining() + " / " + FREE_INVITE_LIMIT + " စောင်" : "";
+        const cb = document.getElementById("credit-balance-text");
+        if (cb) cb.textContent = isGoogleUser() ? "— Credit လက်ကျန် " + creditBalance() : "";
+        const prow = document.getElementById("premium-publish-row");
+        if (prow) prow.classList.toggle("hidden", !isGoogleUser());
+        const ptog = document.getElementById("inp-premium-publish");
+        if (ptog && isGoogleUser() && currentInvite && currentInvite.creditCharged) ptog.checked = true;
         const aiBtn = document.getElementById("btn-ai-design");
         if (aiBtn && !aiBtn.disabled) aiBtn.textContent = premium ? "✨ AI Design ထုတ်မည်" : "🔒 AI Design (Premium)";
         const mcBtn = document.getElementById("btn-free-mc-voice");
-        if (mcBtn) mcBtn.textContent = premium ? "AI MC အသံဖွင့်မည်" : "🔒 AI MC အသံ (Premium)";
+        if (mcBtn) mcBtn.textContent = premium ? "AI MC အသံဖွင့်မည် (အသံကောင်း)" : "AI MC အသံဖွင့်မည် (Free အသံ)";
         const scBtn = document.getElementById("btn-gen-mc-script");
         if (scBtn && !scBtn.disabled) scBtn.innerHTML = premium
           ? '<i data-lucide="wand-2" class="w-3.5 h-3.5"></i> MC Script ရေးမည်'
@@ -1604,7 +1680,7 @@
         const note = document.getElementById("plan-logo-note");
         if (note) note.textContent = premium
           ? (logo ? "Guest ဖိတ်စာမှာ ကိုယ့် Logo ပြနေပါမယ် (R Gyi watermark မပါ)။" : "Logo တင်လိုက်ရင် Guest ဖိတ်စာမှာ R Gyi watermark အစား ပြပါမယ်။")
-          : "Premium ဖွင့်ပြီးမှ ကိုယ်ပိုင် Logo တင်နိုင်ပါမယ်။";
+          : "Premium ဖြင့် ထုတ်မှ ကိုယ်ပိုင် Logo တင်နိုင်ပါမယ်။";
         const lbl = document.getElementById("plan-logo-label");
         if (lbl) lbl.classList.toggle("opacity-50", !premium);
         const tog = document.getElementById("inp-admin-preview-free");
@@ -1895,10 +1971,15 @@
           cloudReady = true;
           updateCloudPill("online", "Cloud Ready");
 
-          // Trigger Anonymous Auth in background so Guest links never stall waiting for Auth
+          // Anonymous auth only when nobody is signed in, so a Google
+          // session is never replaced. Guest links never stall on Auth.
           if (firebase.auth) {
-            firebase.auth().signInAnonymously().catch(() => {
-              updateCloudPill("online", "Cloud (Direct)");
+            firebase.auth().onAuthStateChanged((user) => {
+              if (!user) {
+                firebase.auth().signInAnonymously().catch(() => {
+                  updateCloudPill("online", "Cloud (Direct)");
+                });
+              }
             });
           }
         } catch (err) {
@@ -1914,7 +1995,6 @@
         const defaults = {
           masterPassword: "rgyi2026",
           customDomain: DEFAULT_LIVE_URL,
-          geminiApiKey: DEFAULT_GEMINI_API_KEY
         };
         return Object.assign({}, defaults, lsGet(LS_KEYS.SETTINGS, {}));
       }
@@ -2483,12 +2563,12 @@ const ANIMATION_MODES = [
             this.mcAudioEl.volume = mcVol;
             this.mcAudioEl.play().catch(() => {});
           } else if (audioCfg.mcScript && (inviteIsPremium(activeGuestInvite) || (currentInvite && audioCfg === currentInvite.audio && isPremiumAccount()))) {
-            playFreeMcVoice(audioCfg.mcScript, mcVol, audioCfg.mcVoice);
+            playFreeMcVoice(audioCfg.mcScript, mcVol, audioCfg.mcVoice, inviteIsPremium(activeGuestInvite) || isPremiumAccount());
           }
         },
 
         replayMc() {
-          if (this.lastAudioCfg && !this.lastAudioCfg.mcAudioDataUrl && this.lastAudioCfg.mcScript && (inviteIsPremium(activeGuestInvite) || isPremiumAccount())) { this.isMuted=false; playFreeMcVoice(this.lastAudioCfg.mcScript, this.mcVol!=null?this.mcVol:0.95, this.lastAudioCfg.mcVoice); return; }
+          if (this.lastAudioCfg && !this.lastAudioCfg.mcAudioDataUrl && this.lastAudioCfg.mcScript) { this.isMuted=false; playFreeMcVoice(this.lastAudioCfg.mcScript, this.mcVol!=null?this.mcVol:0.95, this.lastAudioCfg.mcVoice, inviteIsPremium(activeGuestInvite) || isPremiumAccount()); return; }
           if (!this.lastAudioCfg || !this.lastAudioCfg.mcAudioDataUrl) return;
           this.isMuted = false;
           if (!this.mcAudioEl) {
@@ -2758,11 +2838,14 @@ const ANIMATION_MODES = [
       function stopFreeMcVoice(){freeTtsStopped=true;if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();}
       function speakFallback(text,vol){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.volume=vol!=null?vol:0.95;const v=speechSynthesis.getVoices().find(x=>/my|burmese/i.test(x.lang+" "+x.name));if(v)u.voice=v;speechSynthesis.speak(u);}
       const INVITE_WORKER="https://r-gyi-ai-worker.rgyi.workers.dev";
-      async function playFreeMcVoice(text,vol,voice){
+      async function playFreeMcVoice(text,vol,voice,premiumRoute){
         stopFreeMcVoice();freeTtsStopped=false;
         const t=(text||"").trim().slice(0,1000);if(!t)return;
         const v=voice||(document.getElementById("inp-mc-voice")||{}).value||(currentInvite&&currentInvite.audio&&currentInvite.audio.mcVoice)||"thiri";
-        try{
+        // Free invitations/users use the free route only (Google TTS chunks,
+        // then device speechSynthesis) so premium voice quota is reserved
+        // for Premium. Premium tries Worker voices first, free route last.
+        if (premiumRoute) try{
           const res=await fetch(INVITE_WORKER+"/invite-tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t,voice:["thiri","aung","thandar","aung2"].includes(v)?v:"thiri"})});
           if(!res.ok)throw new Error("tts "+res.status);
           const blob=await res.blob();
@@ -2779,11 +2862,11 @@ const ANIMATION_MODES = [
         let i=0;
         const next=()=>{
           if(freeTtsStopped||i>=chunks.length)return;
-          const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=my&q="+encodeURIComponent(chunks[i]));
+          const a=new Audio(INVITE_WORKER+"/invite-tts-free?q="+encodeURIComponent(chunks[i]));
           freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
           a.onended=()=>{i++;next();};
-          a.onerror=()=>{speakFallback(chunks.slice(i).join(" "),vol);};
-          a.play().catch(()=>{speakFallback(chunks.slice(i).join(" "),vol);});
+          a.onerror=()=>{const b=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=my&q="+encodeURIComponent(chunks[i]));freeTtsAudio=b;b.playsInline=true;b.volume=vol!=null?vol:0.95;b.onended=()=>{i++;next();};b.onerror=()=>{speakFallback(chunks.slice(i).join(" "),vol);};b.play().catch(()=>{speakFallback(chunks.slice(i).join(" "),vol);});};
+          a.play().catch(()=>{a.onerror();});
         };
         next();
       }
@@ -2804,7 +2887,7 @@ const ANIMATION_MODES = [
         const errBox = document.getElementById("mc-api-error-box");
         if (errBox) { errBox.classList.add("hidden"); errBox.textContent = ""; }
 
-        const apiKey = (getMasterSettings().geminiApiKey || DEFAULT_GEMINI_API_KEY).trim();
+        const apiKey = ""; // Gemini key removed from client; MC voice uses Worker route
         const ttsEndpoints = [
           "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + encodeURIComponent(apiKey),
           "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-tts:generateContent?key=" + encodeURIComponent(apiKey),
@@ -3743,6 +3826,55 @@ const ANIMATION_MODES = [
         const idInp = document.getElementById("inp-custom-link-id");
         if (idInp) idInp.value = currentInvite.id;
 
+        // Credit / Free-quota gate (Google users). Reserve first in a
+        // transaction; rolled back below if the cloud publish fails, so a
+        // failed publish never costs credit or a free slot. Re-publishing
+        // an already-paid (creditCharged) or already-counted free
+        // invitation never charges again.
+        let chargeMode = null;
+        if (isGoogleUser()) {
+          if (!db || !accountState) { showToast("Cloud မချိတ်ရသေးပါ။ ခဏနေမှ ပြန်စမ်းပါ။", "error"); return; }
+          const userRef = db.collection("users").doc(accountState.uid);
+          try {
+            if (currentInvite.creditCharged) {
+              currentInvite.plan = "premium";
+            } else if (premiumPublishChosen()) {
+              await db.runTransaction(async (tx) => {
+                const d = await tx.get(userRef);
+                const cur = d.exists ? (d.data().credits || 0) : 0;
+                if (cur < PREMIUM_CREDIT_COST) throw new Error("Credit မလုံလောက်ပါ။ လက်ကျန် " + cur + " credits — Premium ၁ စောင် 10 credits လိုပါတယ်။ Telegram မှ ဝယ်ယူပါ။");
+                tx.set(userRef, { credits: cur - PREMIUM_CREDIT_COST }, { merge: true });
+              });
+              accountState.credits = creditBalance() - PREMIUM_CREDIT_COST;
+              currentInvite.creditCharged = true;
+              currentInvite.paidAt = Date.now();
+              chargeMode = "credit";
+            } else if (currentInvite.freeCounted) {
+              currentInvite.plan = "free";
+            } else if (freeRemaining() > 0) {
+              await db.runTransaction(async (tx) => {
+                const d = await tx.get(userRef);
+                const used = d.exists ? (d.data().freeUsed || 0) : 0;
+                if (used >= FREE_INVITE_LIMIT) throw new Error("Free ဖိတ်စာ ၃ စောင် ကုန်သွားပါပြီ။ Credit ဖြည့်ပြီး Premium ဖြင့် ထုတ်ပါ။");
+                tx.set(userRef, { freeUsed: used + 1 }, { merge: true });
+              });
+              accountState.freeUsed = (accountState.freeUsed || 0) + 1;
+              currentInvite.freeCounted = true;
+              chargeMode = "free";
+            } else {
+              showToast("Free ဖိတ်စာ ၃ စောင် ကုန်သွားပါပြီ။ Credit ဖြည့်ပြီး Premium ဖြင့် ထုတ်ပါ (၁ စောင် 10 credits)။", "warn");
+              const card = document.getElementById("plan-card");
+              if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+              return;
+            }
+          } catch (gateErr) {
+            showToast(gateErr.message || "Credit စစ်ဆေးမှု မအောင်မြင်ပါ။", "error");
+            return;
+          }
+          enforcePlanLimits();
+          renderPlanUI();
+        }
+
         // Auto-compress images first
         currentInvite = await ensureUnderFirestoreLimit(currentInvite);
         updateSizeMeter();
@@ -3813,8 +3945,26 @@ const ANIMATION_MODES = [
           cloudErrMsg = "Firebase SDK မချိတ်ဆက်နိုင်ပါ";
         }
 
+        if (!cloudSynced && chargeMode && isGoogleUser() && db && accountState) {
+          // Publish failed: refund the reservation, clear the flags.
+          try {
+            const userRef = db.collection("users").doc(accountState.uid);
+            await db.runTransaction(async (tx) => {
+              const d = await tx.get(userRef);
+              if (!d.exists) return;
+              if (chargeMode === "credit") tx.set(userRef, { credits: (d.data().credits || 0) + PREMIUM_CREDIT_COST }, { merge: true });
+              else tx.set(userRef, { freeUsed: Math.max(0, (d.data().freeUsed || 0) - 1) }, { merge: true });
+            });
+            if (chargeMode === "credit") { accountState.credits = creditBalance() + PREMIUM_CREDIT_COST; currentInvite.creditCharged = false; delete currentInvite.paidAt; }
+            else { accountState.freeUsed = Math.max(0, (accountState.freeUsed || 0) - 1); currentInvite.freeCounted = false; }
+            const lm = lsGet(LS_KEYS.INVITES, {});
+            lm[currentInvite.id] = currentInvite;
+            lsSet(LS_KEYS.INVITES, lm);
+            renderPlanUI();
+          } catch (e) {}
+        }
         if (cloudSynced) {
-          showToast("Cloud ပေါ်သို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။", "success");
+          showToast(chargeMode === "credit" ? "👑 Premium ဖိတ်စာ ထုတ်ပြီးပါပြီ (10 credits ဖြတ်ပြီး)။" : chargeMode === "free" ? "Free ဖိတ်စာ ထုတ်ပြီးပါပြီ (ကျန် " + freeRemaining() + " စောင်)။" : "Cloud ပေါ်သို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။", "success");
         } else {
           showToast("Local တွင် သိမ်းပြီးပါပြီ (Cloud Sync မရသေးပါ: " + cloudErrMsg + ")", "warn");
         }
@@ -4649,6 +4799,60 @@ const ANIMATION_MODES = [
       /* =========================================================
        * 18. LOGIN HANDLER (MASTER + RESELLER SINGLE-DEVICE LOCK)
        * ========================================================= */
+      async function handleGoogleLogin() {
+        const errBox = document.getElementById("login-error-box");
+        errBox.classList.add("hidden");
+        try {
+          await initFirebase();
+          if (typeof firebase === "undefined" || !firebase.auth) throw new Error("Firebase မချိတ်ရသေးပါ။ ခဏနေမှ ပြန်စမ်းပါ။");
+          const provider = new firebase.auth.GoogleAuthProvider();
+          let result;
+          try {
+            result = await firebase.auth().signInWithPopup(provider);
+          } catch (popErr) {
+            if (popErr && (popErr.code === "auth/popup-blocked" || popErr.code === "auth/cancelled-popup-request")) {
+              await firebase.auth().signInWithRedirect(provider);
+              return;
+            }
+            throw popErr;
+          }
+          await enterWithGoogleUser(result.user);
+        } catch (err) {
+          let msg = "Google Login မအောင်မြင်ပါ။ ပြန်စမ်းကြည့်ပါ။";
+          if (err && err.code === "auth/operation-not-allowed") msg = "Google Login ကို Firebase မှာ မဖွင့်ရသေးပါ။ Admin ထံ ဆက်သွယ်ပါ။";
+          else if (err && err.code === "auth/unauthorized-domain") msg = "ဒီ Domain ကို Google Login အတွက် ခွင့်မပြုရသေးပါ။ Admin ထံ ဆက်သွယ်ပါ။";
+          else if (err && err.message) msg = err.message;
+          errBox.textContent = msg;
+          errBox.classList.remove("hidden");
+        }
+      }
+
+      async function enterWithGoogleUser(fbUser) {
+        if (!fbUser) return false;
+        currentUser = { username: fbUser.email || fbUser.uid, role: "google",
+          shopName: fbUser.displayName || fbUser.email || "Google User",
+          uid: fbUser.uid, email: fbUser.email || "" };
+        await loadAccountState(fbUser.uid);
+        const devId = getDeviceId();
+        if (accountState.deviceId && accountState.deviceId !== devId) {
+          const errBox = document.getElementById("login-error-box");
+          errBox.textContent = "ဒီအကောင့်က တခြားဖုန်း/စက်တစ်လုံးနဲ့ ချိတ်ထားပြီးသား ဖြစ်ပါတယ်။ ဖုန်းပြောင်းသုံးချင်ရင် Admin ထံ Device Lock ဖြုတ်ခိုင်းပါ။";
+          errBox.classList.remove("hidden");
+          try { await firebase.auth().signOut(); } catch (e) {}
+          currentUser = null; accountState = null;
+          showView("view-login");
+          return false;
+        }
+        if (!accountState.deviceId) {
+          accountState.deviceId = devId;
+          await db.collection("users").doc(fbUser.uid).set({ deviceId: devId }, { merge: true });
+        }
+        lsSet(LS_KEYS.SESSION, currentUser);
+        enterStudio();
+        renderPlanUI();
+        return true;
+      }
+
       async function handleLoginSubmit(e) {
         e.preventDefault();
         const errBox = document.getElementById("login-error-box");
@@ -4705,6 +4909,43 @@ const ANIMATION_MODES = [
         enterStudio();
       }
 
+      async function renderCreditKeys() {
+        const box = document.getElementById("credit-keys-list");
+        if (!box || !db || !isOwnerAccount()) return;
+        box.innerHTML = '<div class="text-slate-400">Key စာရင်း ရယူနေပါသည်...</div>';
+        try {
+          const snap = await db.collection("credit_keys").orderBy("createdAt", "desc").limit(50).get();
+          if (snap.empty) { box.innerHTML = '<div class="text-slate-500">ထုတ်ထားတဲ့ Key မရှိသေးပါ။</div>'; return; }
+          box.innerHTML = "";
+          snap.forEach(doc => {
+            const k = doc.data();
+            const row = document.createElement("div");
+            row.className = "flex flex-wrap items-center gap-2 rounded-xl bg-slate-900/70 border border-slate-800 p-2.5";
+            const when = k.createdAt ? new Date(k.createdAt).toLocaleDateString() : "";
+            row.innerHTML = '<span class="font-mono text-amber-200">RGYI-CR-••••••-' + escapeHtml(k.keyHint || "••••") + '</span>' +
+              '<span class="text-slate-300">' + (k.credits || 0) + ' credits</span>' +
+              '<span class="' + (k.status === "unused" ? "text-emerald-300" : k.status === "used" ? "text-slate-400" : "text-rose-300") + ' font-bold">' +
+              (k.status === "unused" ? "မသုံးရသေး" : k.status === "used" ? "သုံးပြီး" : "ပယ်ဖျက်ပြီး") + '</span>' +
+              '<span class="text-slate-500">' + when + (k.redeemedBy ? " · " + escapeHtml(k.redeemedBy) : "") + '</span>';
+            if (k.status === "unused") {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "ml-auto px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 font-semibold";
+              btn.textContent = "ပယ်ဖျက်မည်";
+              btn.addEventListener("click", async () => {
+                await db.collection("credit_keys").doc(doc.id).set({ status: "revoked" }, { merge: true });
+                showToast("Key ပယ်ဖျက်ပြီးပါပြီ။", "info");
+                renderCreditKeys();
+              });
+              row.appendChild(btn);
+            }
+            box.appendChild(row);
+          });
+        } catch (err) {
+          box.innerHTML = '<div class="text-rose-300">Key စာရင်း ယူမရပါ: ' + escapeHtml(err.message || "") + '</div>';
+        }
+      }
+
       function enterStudio() {
         showView("view-studio");
         document.getElementById("studio-user-badge").textContent = currentUser.shopName + " (@" + currentUser.username + ")";
@@ -4721,6 +4962,8 @@ const ANIMATION_MODES = [
           currentInvite = createDefaultInvite(currentUser.username);
         }
         populateStudioFromInvite();
+        renderPlanUI();
+        if (isOwnerAccount()) renderCreditKeys();
         switchStudioTab("editor");
       }
 
@@ -4729,25 +4972,75 @@ const ANIMATION_MODES = [
        * ========================================================= */
       function bindAllEvents() {
 
-        // Free / Premium plan
-        document.getElementById("btn-unlock-premium")?.addEventListener("click", () => {
-          const code = (document.getElementById("inp-premium-code").value || "").trim().toUpperCase();
-          if (!isValidPremiumCode(code)) { showToast("Premium Code မမှန်ပါ။ Code ပြန်စစ်ပြီး ထည့်ပါ။", "error"); return; }
-          lsSet(LS_KEYS.PREMIUM, { unlocked: true, code: code, unlockedAt: Date.now() });
+        // Free / Premium plan + Credit
+        document.getElementById("btn-google-login")?.addEventListener("click", handleGoogleLogin);
+        document.getElementById("inp-premium-publish")?.addEventListener("change", () => {
           enforcePlanLimits(); renderPlanUI(); renderDesignsCatalog(); persistInviteDraft();
-          showToast("👑 Premium ဖွင့်ပြီးပါပြီ။ Watermark မပါတော့ပါ။", "success");
+        });
+        document.getElementById("btn-redeem-credit")?.addEventListener("click", async () => {
+          const inp = document.getElementById("inp-credit-key");
+          try {
+            const added = await redeemCreditKey(inp.value);
+            inp.value = "";
+            const tog = document.getElementById("inp-premium-publish");
+            if (tog) tog.checked = true;
+            enforcePlanLimits(); renderPlanUI(); renderDesignsCatalog(); persistInviteDraft();
+            showToast("Credit " + added + " ဖြည့်ပြီးပါပြီ။ လက်ကျန် " + creditBalance() + " credits။", "success");
+          } catch (err) { showToast(err.message || "Credit ဖြည့်မရပါ။", "error"); }
         });
         document.getElementById("inp-admin-preview-free")?.addEventListener("change", (e) => {
           lsSet(LS_KEYS.ADMIN_PREVIEW_FREE, !!e.target.checked);
           enforcePlanLimits(); renderPlanUI(); renderDesignsCatalog(); persistInviteDraft();
           showToast(e.target.checked ? "Free ပုံစံ စမ်းကြည့်နေပါတယ်။" : "👑 Premium ပုံစံ ပြန်ဖြစ်ပါပြီ။", "info");
         });
-        document.getElementById("btn-gen-premium-code")?.addEventListener("click", () => {
-          document.getElementById("out-premium-code").value = generatePremiumCode();
+        document.getElementById("btn-gen-credit-key")?.addEventListener("click", async () => {
+          if (!isOwnerAccount()) { showToast("Owner သာ Key ထုတ်နိုင်ပါတယ်။", "error"); return; }
+          const credits = Math.floor(Number(document.getElementById("inp-key-credits").value) || 0);
+          if (credits < MIN_KEY_CREDITS) { showToast("Credit အနည်းဆုံး " + MIN_KEY_CREDITS + " က စထုတ်ရပါမယ်။", "warn"); return; }
+          if (!db) { showToast("Cloud မချိတ်ရသေးပါ။", "error"); return; }
+          try {
+            const key = "RGYI-CR-" + randomCodeSegment(6) + "-" + randomCodeSegment(6);
+            const hash = await sha256Hex(key);
+            await db.collection("credit_keys").doc(hash).set({
+              credits: credits, status: "unused", createdAt: Date.now(), createdBy: "master",
+              keyHint: key.slice(-4)
+            });
+            document.getElementById("out-credit-key").value = key;
+            showToast("Credit Key (" + credits + " credits) ထုတ်ပြီးပါပြီ။ ငွေအတည်ပြုပြီးမှ ပို့ပေးပါ။", "success");
+            renderCreditKeys();
+          } catch (err) { showToast("Key ထုတ်မရပါ: " + (err.message || err), "error"); }
         });
-        document.getElementById("btn-copy-premium-code")?.addEventListener("click", () => {
-          const v = document.getElementById("out-premium-code").value.trim();
-          if (v) copyText(v); else showToast("အရင် Code ထုတ်ပါ။", "warn");
+        document.getElementById("btn-copy-credit-key")?.addEventListener("click", () => {
+          const v = document.getElementById("out-credit-key").value.trim();
+          if (v) copyText(v); else showToast("အရင် Key ထုတ်ပါ။", "warn");
+        });
+        document.getElementById("btn-refresh-keys")?.addEventListener("click", renderCreditKeys);
+        document.getElementById("btn-direct-topup")?.addEventListener("click", async () => {
+          if (!isOwnerAccount() || !db) return;
+          const email = document.getElementById("inp-topup-email").value.trim().toLowerCase();
+          const credits = Math.floor(Number(document.getElementById("inp-topup-credits").value) || 0);
+          if (!email || credits < PREMIUM_CREDIT_COST) { showToast("Gmail နဲ့ Credit (အနည်းဆုံး 10) ထည့်ပါ။", "warn"); return; }
+          try {
+            const snap = await db.collection("users").where("email", "==", email).limit(1).get();
+            if (snap.empty) { showToast("ဒီ Gmail အကောင့် မတွေ့ပါ။ ဝယ်သူ အရင် Google နဲ့ ဝင်ခိုင်းပါ။", "error"); return; }
+            const ref = snap.docs[0].ref;
+            await db.runTransaction(async (tx) => {
+              const d = await tx.get(ref);
+              tx.set(ref, { credits: ((d.data() || {}).credits || 0) + credits }, { merge: true });
+            });
+            showToast(email + " ကို Credit " + credits + " ဖြည့်ပြီးပါပြီ။", "success");
+          } catch (err) { showToast("ဖြည့်မရပါ: " + (err.message || err), "error"); }
+        });
+        document.getElementById("btn-unlock-device")?.addEventListener("click", async () => {
+          if (!isOwnerAccount() || !db) return;
+          const email = document.getElementById("inp-topup-email").value.trim().toLowerCase();
+          if (!email) { showToast("Device Lock ဖြုတ်မယ့် Gmail ထည့်ပါ။", "warn"); return; }
+          try {
+            const snap = await db.collection("users").where("email", "==", email).limit(1).get();
+            if (snap.empty) { showToast("ဒီ Gmail အကောင့် မတွေ့ပါ။", "error"); return; }
+            await snap.docs[0].ref.set({ deviceId: null }, { merge: true });
+            showToast(email + " ရဲ့ Device Lock ဖြုတ်ပြီးပါပြီ။ ဖုန်းအသစ်က ပြန်ဝင်လို့ရပါပြီ။", "success");
+          } catch (err) { showToast("ဖြုတ်မရပါ: " + (err.message || err), "error"); }
         });
         document.getElementById("inp-custom-logo")?.addEventListener("change", async (e) => {
           const file = e.target.files && e.target.files[0];
@@ -4812,9 +5105,13 @@ const ANIMATION_MODES = [
         });
 
         // Studio header actions
-        document.getElementById("btn-logout").addEventListener("click", () => {
+        document.getElementById("btn-logout").addEventListener("click", async () => {
           AudioEngine.stop();
           lsRemove(LS_KEYS.SESSION);
+          if (isGoogleUser() && typeof firebase !== "undefined" && firebase.auth) {
+            try { await firebase.auth().signOut(); } catch (e) {}
+          }
+          accountState = null;
           currentUser = null;
           currentInvite = null;
           document.getElementById("login-password").value = "";
@@ -5038,7 +5335,7 @@ const ANIMATION_MODES = [
         });
 
         // Gemini AI MC buttons
-        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{if(!isPremiumAccount()){showUpgrade("AI MC အသံ");return;}syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;playFreeMcVoice(t,0.95);showToast("AI MC အသံ ထုတ်နေပြီ။ Guest ဖွင့်ရင်လည်း အလိုအလျောက် ကြေညာမယ်။","success");});
+        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;const prem=isPremiumAccount();playFreeMcVoice(t,0.95,null,prem);showToast(prem?"AI MC အသံကောင်း ထုတ်နေပြီ။":"Free MC အသံ ထုတ်နေပြီ။ Premium ဆိုရင် အသံကောင်း ရမယ်။","success");});
         document.getElementById("btn-stop-mc-voice")?.addEventListener("click",stopFreeMcVoice);
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
         let mcRecorder=null, mcChunks=[];
@@ -5094,7 +5391,7 @@ const ANIMATION_MODES = [
         document.getElementById("btn-save-master-settings").addEventListener("click", async () => {
           const settings = getMasterSettings();
           settings.customDomain = document.getElementById("master-domain-url").value.trim() || DEFAULT_LIVE_URL;
-          settings.geminiApiKey = "";
+          delete settings.geminiApiKey;
           await saveMasterSettings(settings);
           showToast("Master Settings သိမ်းဆည်းပြီးပါပြီ။", "success");
         });
@@ -5311,10 +5608,30 @@ const ANIMATION_MODES = [
           return;
         }
 
+        // Google redirect return / existing Google session
+        if (typeof firebase !== "undefined" && firebase.auth) {
+          try {
+            const redir = await firebase.auth().getRedirectResult();
+            if (redir && redir.user) { await enterWithGoogleUser(redir.user); return; }
+          } catch (e) {}
+          const fbUser = firebase.auth().currentUser;
+          if (fbUser && !fbUser.isAnonymous) { await enterWithGoogleUser(fbUser); return; }
+        }
         const savedSession = lsGet(LS_KEYS.SESSION, null);
-        if (savedSession && savedSession.username) {
+        if (savedSession && savedSession.username && savedSession.role !== "google") {
           currentUser = savedSession;
           enterStudio();
+        } else if (savedSession && savedSession.role === "google") {
+          // Wait briefly for Firebase to restore the Google session.
+          const restored = await new Promise((resolve) => {
+            if (typeof firebase === "undefined" || !firebase.auth) return resolve(null);
+            const unsub = firebase.auth().onAuthStateChanged((u) => {
+              if (u && !u.isAnonymous) { unsub(); resolve(u); }
+            });
+            setTimeout(() => { try { unsub(); } catch (e) {} resolve(null); }, 3500);
+          });
+          if (restored) { await enterWithGoogleUser(restored); return; }
+          showView("view-login");
         } else {
           showView("view-login");
         }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgyi-invite-pwa-v23';
+const CACHE_NAME = 'rgyi-invite-pwa-v24';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,6 +28,13 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Never intercept audio/video or Range requests: service-worker
+  // interception breaks media playback on phone browsers (silent songs).
+  if (req.destination === 'audio' || req.destination === 'video' ||
+      req.headers.has('range') || /\.(mp3|m4a|wav|ogg|mp4|webm)$/i.test(url.pathname)) {
+    return;
+  }
 
   // Never intercept Firebase Firestore/Auth or Gemini API calls
   if (

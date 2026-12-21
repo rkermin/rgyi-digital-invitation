@@ -1568,10 +1568,19 @@
        * Client-side gate only (code checksum) — not server DRM.
        * ========================================================= */
       const PREMIUM_CONTACT_URL = "https://t.me/rgyi_digital_agency_bot";
+      const OWNER_UID = "fcm6se2SR9SkxmsTh8esArIpcxY2";
+      const OWNER_EMAIL = "rgyi.rker1991@gmail.com";
       function isOwnerAccount() {
         try {
-          return !!(currentUser && currentUser.role === "master" &&
-            String(currentUser.username || "").toLowerCase() === "rgyi");
+          if (!currentUser) return false;
+          if (currentUser.role === "master" &&
+            String(currentUser.username || "").toLowerCase() === "rgyi") return true;
+          // Google owner (Super Admin): matched by Firebase UID or email,
+          // from currentUser or loaded accountState.
+          const uid = currentUser.uid || (accountState && accountState.uid) || "";
+          const email = String(currentUser.email || currentUser.username ||
+            (accountState && accountState.email) || "").toLowerCase();
+          return uid === OWNER_UID || email === OWNER_EMAIL;
         } catch (e) { return false; }
       }
       // Credit account state (Google users). Master/reseller legacy accounts
@@ -1662,7 +1671,7 @@
       }
       let expirySweepDone = false;
       async function cleanupExpiredOwnInvitations() {
-        if (expirySweepDone || !currentUser || currentUser.role === "master") return;
+        if (expirySweepDone || !currentUser || isOwnerAccount()) return;
         expirySweepDone = true;
         const now = Date.now();
         let deleted = 0;
@@ -1791,18 +1800,18 @@
         const premium = isPremiumAccount();
         const badge = document.getElementById("plan-badge");
         if (badge) {
-          badge.textContent = premium ? "👑 Premium" : "Free";
+          badge.textContent = isOwnerAccount() ? "👑 Super Admin" : premium ? "👑 Premium" : "Free";
           badge.className = "px-3 py-1 rounded-full text-[11px] font-bold " +
             (premium ? "gold-gradient text-slate-950" : "bg-slate-800 text-slate-200");
         }
         const up = document.getElementById("plan-upgrade-box");
         if (up) up.classList.toggle("hidden", isOwnerAccount());
         const fq = document.getElementById("free-quota-text");
-        if (fq) fq.textContent = isGoogleUser() ? "— ကျန် " + freeRemaining() + " / " + FREE_INVITE_LIMIT + " စောင်" : "";
+        if (fq) fq.textContent = isOwnerAccount() ? "— Super Admin (အကန့်အသတ်မရှိ)" : isGoogleUser() ? "— ကျန် " + freeRemaining() + " / " + FREE_INVITE_LIMIT + " စောင်" : "";
         const cb = document.getElementById("credit-balance-text");
-        if (cb) cb.textContent = isGoogleUser() ? "— Credit လက်ကျန် " + creditBalance() : "";
+        if (cb) cb.textContent = isOwnerAccount() ? "" : isGoogleUser() ? "— Credit လက်ကျန် " + creditBalance() : "";
         const prow = document.getElementById("premium-publish-row");
-        if (prow) prow.classList.toggle("hidden", !isGoogleUser());
+        if (prow) prow.classList.toggle("hidden", !isGoogleUser() || isOwnerAccount());
         const ptog = document.getElementById("inp-premium-publish");
         if (ptog && isGoogleUser() && currentInvite && currentInvite.creditCharged) ptog.checked = true;
         const aiBtn = document.getElementById("btn-ai-design");
@@ -3260,9 +3269,7 @@ const ANIMATION_MODES = [
         refreshIcons();
       }
 
-      function isMasterUser() {
-        return !!(currentUser && currentUser.role === "master" && String(currentUser.username || "").toLowerCase() === "rgyi");
-      }
+      function isMasterUser() { return isOwnerAccount(); }
 
       function switchStudioTab(tabName) {
         // Strict Owner-only guard: Reseller accounts can NEVER access Master Admin
@@ -4073,7 +4080,9 @@ const ANIMATION_MODES = [
         // an already-paid (creditCharged) or already-counted free
         // invitation never charges again.
         let chargeMode = null;
-        if (isGoogleUser()) {
+        if (isOwnerAccount()) {
+          currentInvite.plan = "premium"; // Super Admin: no credit/free charge
+        } else if (isGoogleUser()) {
           if (!db || !accountState) { showToast("Cloud မချိတ်ရသေးပါ။ ခဏနေမှ ပြန်စမ်းပါ။", "error"); return; }
           const userRef = db.collection("users").doc(accountState.uid);
           try {
@@ -4317,7 +4326,7 @@ const ANIMATION_MODES = [
         }
 
         const list = Object.values(mergedMap)
-          .filter(inv => currentUser.role === "master" || inv.owner === currentUser.username)
+          .filter(inv => isOwnerAccount() || inv.owner === currentUser.username)
           .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
         if (!list.length) {
@@ -5241,9 +5250,11 @@ const ANIMATION_MODES = [
 
       function enterStudio() {
         showView("view-studio");
-        document.getElementById("studio-user-badge").textContent = currentUser.shopName + " (@" + currentUser.username + ")";
+        document.getElementById("studio-user-badge").textContent = isOwnerAccount()
+          ? "👑 Super Admin (" + (currentUser.email || currentUser.username) + ")"
+          : currentUser.shopName + " (@" + currentUser.username + ")";
         const masterTabBtn = document.getElementById("tab-btn-master");
-        masterTabBtn.classList.toggle("hidden", currentUser.role !== "master");
+        masterTabBtn.classList.toggle("hidden", !isOwnerAccount());
 
         // Load My Promo fields
         const promo = getPromoForUser(currentUser.username);

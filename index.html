@@ -2928,7 +2928,7 @@ const ANIMATION_MODES = [
       function setMcStatus(text){ const st=document.getElementById("mc-audio-status"); if(st) st.textContent=text; }
       function freeTtsChunks(text){const parts=[];let cur="";text.replace(/\s+/g," ").split(/(?<=[။.!?])\s*/).forEach(seg=>{if((cur+" "+seg).trim().length>180){if(cur)parts.push(cur.trim());cur=seg;}else cur=(cur+" "+seg).trim();});if(cur)parts.push(cur.trim());return parts.flatMap(p=>p.length<=200?[p]:p.match(/.{1,180}(\s|$)/g)||[p]);}
       function stopFreeMcVoice(){freeTtsStopped=true;if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();AudioEngine.duckMusic(false);}
-      function speakFallback(text,vol,male){if(!window.speechSynthesis){setMcStatus("MC အသံ ဖွင့်မရပါ");return;}const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.pitch=male?0.75:1.05;u.volume=vol!=null?vol:0.95;const vs=speechSynthesis.getVoices().filter(x=>/my|burmese/i.test(x.lang+" "+x.name));const v=vs.find(x=>male?/male|thiha|aung/i.test(x.name):/female|nilar|thiri/i.test(x.name))||vs[0];if(v)u.voice=v;u.onstart=()=>AudioEngine.duckMusic(true);u.onend=()=>AudioEngine.duckMusic(false);u.onerror=()=>AudioEngine.duckMusic(false);speechSynthesis.speak(u);}
+      function speakFallback(text,vol,male,label){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){AudioEngine.duckMusic(false);setMcStatus("MC အသံ ဖွင့်မရပါ");return;}const speak=()=>{if(freeTtsStopped)return;const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.pitch=male?0.75:1.05;u.volume=vol!=null?vol:0.95;const vs=speechSynthesis.getVoices().filter(x=>/my|burmese/i.test(x.lang+" "+x.name));const v=vs.find(x=>male?/male|thiha|aung/i.test(x.name):/female|nilar|thiri/i.test(x.name))||vs[0];if(v)u.voice=v;let started=false;u.onstart=()=>{started=true;AudioEngine.duckMusic(true);setMcStatus((label||"Free MC အသံ")+" ဖွင့်နေပြီ (ဖုန်း device အသံ)");};u.onend=()=>{AudioEngine.duckMusic(false);setMcStatus((label||"Free MC အသံ")+" ဖွင့်ပြီးပါပြီ (ဖုန်း device အသံ)");};u.onerror=()=>{AudioEngine.duckMusic(false);if(!started)setMcStatus("MC အသံ ဖွင့်မရပါ");};speechSynthesis.speak(u);};if(speechSynthesis.getVoices().length)speak();else{let done=false;const go=()=>{if(done)return;done=true;speak();};speechSynthesis.onvoiceschanged=go;setTimeout(go,800);}}
       const INVITE_WORKER="https://r-gyi-ai-worker.rgyi.workers.dev";
       async function playFreeMcVoice(text,vol,voice,premiumRoute,labelOverride){
         stopFreeMcVoice();freeTtsStopped=false;
@@ -2969,23 +2969,34 @@ const ANIMATION_MODES = [
         const chunks=freeTtsChunks(t);if(!chunks.length)return;
         let i=0;
         const playChunk=(src,onFail)=>{
-          const a=new Audio(src);
-          freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
+          const a=new Audio();
+          // Google translate_tts returns 404 when a site Referer is sent;
+          // no-referrer makes the direct free route work in the browser.
+          a.referrerPolicy="no-referrer";
+          freeTtsAudio=a;a.playsInline=true;a.preload="auto";a.volume=vol!=null?vol:0.95;
           if(male)a.playbackRate=0.88;
-          a.onplaying=()=>{AudioEngine.duckMusic(true);if(!premiumRoute)setMcStatus(label+" ဖွင့်နေပြီ");};
-          a.onended=()=>{i++;next();};
-          a.onerror=onFail;
-          a.play().catch(onFail);
+          let settled=false;
+          const fail=()=>{if(settled||freeTtsStopped)return;settled=true;clearTimeout(stall);try{a.pause();}catch(e){}onFail();};
+          const stall=setTimeout(()=>{if(a.paused||a.readyState<3)fail();},6000);
+          a.onplaying=()=>{settled=true;clearTimeout(stall);AudioEngine.duckMusic(true);if(!premiumRoute)setMcStatus(label+" ဖွင့်နေပြီ");};
+          a.onended=()=>{clearTimeout(stall);i++;next();};
+          a.onerror=fail;
+          a.src=src;
+          const pr=a.play();if(pr&&pr.catch)pr.catch(fail);
         };
         const next=()=>{
           if(freeTtsStopped)return;
           if(i>=chunks.length){AudioEngine.duckMusic(false);setMcStatus(label+" ဖွင့်ပြီးပါပြီ");return;}
           // Direct Google first (Worker /invite-tts-free may not be deployed)
-          playChunk("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=my&q="+encodeURIComponent(chunks[i]),()=>{
+          const gq=encodeURIComponent(chunks[i]);
+          playChunk("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=my&total=1&idx=0&textlen="+chunks[i].length+"&q="+gq,()=>{
             if(freeTtsStopped)return;
-            playChunk(INVITE_WORKER+"/invite-tts-free?q="+encodeURIComponent(chunks[i]),()=>{
+            playChunk("https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=my&q="+gq,()=>{
               if(freeTtsStopped)return;
-              speakFallback(chunks.slice(i).join(" "),vol,male);
+              playChunk(INVITE_WORKER+"/invite-tts-free?q="+gq,()=>{
+                if(freeTtsStopped)return;
+                speakFallback(chunks.slice(i).join(" "),vol,male,label);
+              });
             });
           });
         };

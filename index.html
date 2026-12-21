@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>R Gyi-Digital Invitation</title>
   <meta name="description" content="R Gyi-Digital Invitation — Myanmar Luxury Digital E-Invitation Studio & Guest Viewer" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="R Gyi-Digital Invitation" />
+  <meta property="og:description" content="ဖိတ်စာဖွင့်ရန် နှိပ်ပါ — R Gyi-Digital Invitation" />
+  <meta property="og:image" content="https://rkermin.github.io/rgyi-digital-invitation/wedding-cover.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://rkermin.github.io/rgyi-digital-invitation/wedding-cover.webp" />
   <meta name="theme-color" content="#0b132b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1789,6 +1795,18 @@
         }
       }
       const PREMIUM_MC_VOICES = ["thiri","aung","thandar","aung2"];
+      function renderVoiceHighlight(){
+        const sel=document.getElementById("inp-mc-voice"); if(!sel) return;
+        const cur=sel.value;
+        sel.style.borderColor="#f59e0b"; sel.style.boxShadow="0 0 0 2px rgba(245,158,11,.45)"; sel.style.background="#1c1917";
+        document.querySelectorAll(".mc-sample-btn").forEach(b=>{
+          const on=b.dataset.voice===cur;
+          b.style.background=on?"#059669":""; b.style.borderColor=on?"#34d399":""; b.style.color=on?"#ffffff":"";
+          b.style.boxShadow=on?"0 0 0 2px rgba(52,211,153,.6)":""; b.style.fontWeight=on?"800":"";
+          if(on && !b.textContent.startsWith("✓")) b.textContent="✓ "+b.textContent.replace(/^✓\s*/,"");
+          if(!on) b.textContent=b.textContent.replace(/^✓\s*/,"");
+        });
+      }
       function freeVoiceFor(v){ return (v==="aung"||v==="aung2"||v==="free_male") ? "free_male" : "free_female"; }
       function renderMcVoiceUI() {
         const sel = document.getElementById("inp-mc-voice");
@@ -1826,6 +1844,7 @@
         if (ptog && isGoogleUser() && currentInvite && currentInvite.creditCharged) ptog.checked = true;
         const aiBtn = document.getElementById("btn-ai-design");
         if (aiBtn && !aiBtn.disabled) aiBtn.textContent = premium ? "✨ AI Design ထုတ်မည်" : "🔒 AI Design (Premium)";
+        renderVoiceHighlight();
         const mcBtn = document.getElementById("btn-free-mc-voice");
         if (mcBtn) mcBtn.textContent = premium ? "AI MC အသံဖွင့်မည် (အသံကောင်း)" : "AI MC အသံဖွင့်မည် (Free အသံ)";
         renderMcVoiceUI();
@@ -2556,6 +2575,8 @@ const ANIMATION_MODES = [
         ctx: null,
         synthTimer: null,
         musicGain: null,
+        mcGain: null,
+        mcSource: null,
         bgAudioEl: null,
         mcAudioEl: null,
         bgBlobUrl: null,
@@ -2577,6 +2598,8 @@ const ANIMATION_MODES = [
           if (mc01 != null && !isNaN(mc01)) this.mcVol = Math.max(0, Math.min(1, mc01));
           if (this.bgAudioEl) this.bgAudioEl.volume = this.musicVol * (this.ducked ? 0.22 : 1);
           if (this.mcAudioEl) this.mcAudioEl.volume = this.mcVol;
+          if (typeof freeTtsAudio !== "undefined" && freeTtsAudio) freeTtsAudio.volume = this.mcVol;
+          if (this.mcGain && this.ctx) this.mcGain.gain.setValueAtTime(this.isMuted ? 0 : this.mcVol, this.ctx.currentTime);
           if (this.lastAudioCfg) {
             this.lastAudioCfg.musicVolume = Math.round(this.musicVol * 100);
             this.lastAudioCfg.mcVolume = Math.round(this.mcVol * 100);
@@ -2607,6 +2630,9 @@ const ANIMATION_MODES = [
               this.ctx = new AC();
               this.musicGain = this.ctx.createGain();
               this.musicGain.connect(this.ctx.destination);
+              this.mcGain = this.ctx.createGain();
+              this.mcGain.gain.value = this.mcVol != null ? this.mcVol : 0.95;
+              this.mcGain.connect(this.ctx.destination);
             }
           }
           if (this.ctx && this.ctx.state === "suspended") {
@@ -2780,8 +2806,9 @@ const ANIMATION_MODES = [
           if (this.isMuted) { stopFreeMcVoice(); this.duckMusic(false); }
           if (this.musicGain && this.ctx) {
             if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
-            this.musicGain.gain.setValueAtTime(this.isMuted ? 0 : 1, this.ctx.currentTime);
+            this.musicGain.gain.setValueAtTime(this.isMuted ? 0 : (this.ducked ? 0.22 : 1), this.ctx.currentTime);
           }
+          if (this.mcGain && this.ctx) this.mcGain.gain.setValueAtTime(this.isMuted ? 0 : this.mcVol, this.ctx.currentTime);
         },
 
         stop(keepElements) {
@@ -3055,10 +3082,31 @@ const ANIMATION_MODES = [
       const premiumMcCache = new Map();
       function setMcStatus(text){ const st=document.getElementById("mc-audio-status"); if(st) st.textContent=text; }
       function freeTtsChunks(text){const parts=[];let cur="";text.replace(/\s+/g," ").split(/(?<=[။.!?])\s*/).forEach(seg=>{if((cur+" "+seg).trim().length>180){if(cur)parts.push(cur.trim());cur=seg;}else cur=(cur+" "+seg).trim();});if(cur)parts.push(cur.trim());return parts.flatMap(p=>p.length<=200?[p]:p.match(/.{1,180}(\s|$)/g)||[p]);}
-      function stopFreeMcVoice(){freeTtsStopped=true;if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();AudioEngine.duckMusic(false);}
+      function stopFreeMcVoice(){freeTtsStopped=true;if(AudioEngine.mcSource){try{AudioEngine.mcSource.onended=null;AudioEngine.mcSource.stop();}catch(e){}AudioEngine.mcSource=null;}if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();AudioEngine.duckMusic(false);}
       function speakFallback(text,vol,male,label){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){AudioEngine.duckMusic(false);setMcStatus("MC အသံ ဖွင့်မရပါ");return;}const speak=()=>{if(freeTtsStopped)return;const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.pitch=male?0.75:1.05;u.volume=vol!=null?vol:0.95;const vs=speechSynthesis.getVoices().filter(x=>/my|burmese/i.test(x.lang+" "+x.name));const v=vs.find(x=>male?/male|thiha|aung/i.test(x.name):/female|nilar|thiri/i.test(x.name))||vs[0];if(v)u.voice=v;let started=false;u.onstart=()=>{started=true;AudioEngine.duckMusic(true);setMcStatus((label||"Free MC အသံ")+" ဖွင့်နေပြီ (ဖုန်း device အသံ)");};u.onend=()=>{AudioEngine.duckMusic(false);setMcStatus((label||"Free MC အသံ")+" ဖွင့်ပြီးပါပြီ (ဖုန်း device အသံ)");};u.onerror=()=>{AudioEngine.duckMusic(false);if(!started)setMcStatus("MC အသံ ဖွင့်မရပါ");};speechSynthesis.speak(u);};if(speechSynthesis.getVoices().length)speak();else{let done=false;const go=()=>{if(done)return;done=true;speak();};speechSynthesis.onvoiceschanged=go;setTimeout(go,800);}}
       const INVITE_WORKER="https://r-gyi-ai-worker.rgyi.workers.dev";
+      // Play MC audio through WebAudio: ctx is resumed inside the tap
+      // gesture, so async-fetched voice still plays (element play() after
+      // a long fetch is blocked by autoplay policy on phones). Gain node
+      // = live MC volume; playbackRate lowers pitch for Free male voice.
+      async function playMcBlobWebAudio(blob, vol, rate, label){
+        AudioEngine.ensureCtx();
+        if(!AudioEngine.ctx || !AudioEngine.mcGain) throw new Error("no webaudio");
+        if(AudioEngine.ctx.state==="suspended") await AudioEngine.ctx.resume();
+        const buf = await AudioEngine.ctx.decodeAudioData(await blob.arrayBuffer());
+        if(freeTtsStopped) return;
+        AudioEngine.mcVol = vol!=null?vol:0.95;
+        AudioEngine.mcGain.gain.setValueAtTime(AudioEngine.isMuted?0:AudioEngine.mcVol, AudioEngine.ctx.currentTime);
+        const src = AudioEngine.ctx.createBufferSource();
+        src.buffer = buf; src.playbackRate.value = rate || 1;
+        src.connect(AudioEngine.mcGain);
+        AudioEngine.mcSource = src;
+        AudioEngine.duckMusic(true); setMcStatus(label+" ဖွင့်နေပြီ");
+        await new Promise(res=>{ src.onended=()=>res(); try{src.start();}catch(e){res();} });
+        if(AudioEngine.mcSource===src) AudioEngine.mcSource=null;
+      }
       async function playFreeMcVoice(text,vol,voice,premiumRoute,labelOverride){
+        AudioEngine.ensureCtx();
         stopFreeMcVoice();freeTtsStopped=false;
         const t=(text||"").trim().slice(0,1000);if(!t)return;
         let v=voice||(document.getElementById("inp-mc-voice")||{}).value||(currentInvite&&currentInvite.audio&&currentInvite.audio.mcVoice)||"free_female";
@@ -3081,12 +3129,16 @@ const ANIMATION_MODES = [
             premiumMcCache.set(cacheKey,blob);
           }
           if(freeTtsStopped)return;
-          const a=new Audio(URL.createObjectURL(blob));
-          freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
-          a.onplaying=()=>{AudioEngine.duckMusic(true);setMcStatus(label+" ဖွင့်နေပြီ");};
-          a.onended=()=>{AudioEngine.duckMusic(false);try{URL.revokeObjectURL(a.src);}catch(e){}setMcStatus(label+" ဖွင့်ပြီးပါပြီ");};
-          a.onerror=()=>{AudioEngine.duckMusic(false);};
-          await a.play();
+          try{ await playMcBlobWebAudio(blob, vol, 1, label); }
+          catch(e2){
+            if(freeTtsStopped)return;
+            const a=new Audio(URL.createObjectURL(blob));
+            freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
+            a.onplaying=()=>{AudioEngine.duckMusic(true);setMcStatus(label+" ဖွင့်နေပြီ");};
+            await new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);});
+            try{URL.revokeObjectURL(a.src);}catch(e){}
+          }
+          AudioEngine.duckMusic(false); setMcStatus(label+" ဖွင့်ပြီးပါပြီ");
           return;
         }catch(e){
           if(freeTtsStopped)return;
@@ -3095,6 +3147,18 @@ const ANIMATION_MODES = [
         }
         if(freeTtsStopped)return;
         const chunks=freeTtsChunks(t);if(!chunks.length)return;
+        // Free route via Worker blob + WebAudio (male = pitch lowered by
+        // playbackRate 0.80; Google TTS itself has only a female voice).
+        try{
+          for(const chunk of chunks){
+            if(freeTtsStopped)return;
+            const r=await fetch(INVITE_WORKER+"/invite-tts-free?q="+encodeURIComponent(chunk));
+            if(!r.ok) throw new Error("free tts "+r.status);
+            await playMcBlobWebAudio(await r.blob(), vol, male?0.80:1, label);
+          }
+          AudioEngine.duckMusic(false); setMcStatus(label+" ဖွင့်ပြီးပါပြီ");
+          return;
+        }catch(e){ if(freeTtsStopped)return; }
         let i=0;
         const playChunk=(src,onFail)=>{
           const a=new Audio();
@@ -3102,7 +3166,7 @@ const ANIMATION_MODES = [
           // no-referrer makes the direct free route work in the browser.
           a.referrerPolicy="no-referrer";
           freeTtsAudio=a;a.playsInline=true;a.preload="auto";a.volume=vol!=null?vol:0.95;
-          if(male)a.playbackRate=0.88;
+          if(male){a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false;a.playbackRate=0.80;}
           let settled=false;
           const fail=()=>{if(settled||freeTtsStopped)return;settled=true;clearTimeout(stall);try{a.pause();}catch(e){}onFail();};
           const stall=setTimeout(()=>{if(a.paused||a.readyState<3)fail();},6000);
@@ -3971,7 +4035,10 @@ const ANIMATION_MODES = [
       }
 
       function buildShareLink(inviteId) {
-        return getLiveBaseUrl() + "/?invite=" + encodeURIComponent(inviteId);
+        // Worker share page carries og:image = first selected photo so
+        // Messenger/Facebook preview shows the couple/event photo, then
+        // redirects guests to the invitation.
+        return INVITE_WORKER + "/invite-share/" + encodeURIComponent(inviteId);
       }
 
       function sanitizeForFirestore(val) {
@@ -5678,7 +5745,7 @@ const ANIMATION_MODES = [
         });
 
         // Gemini AI MC buttons
-        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;const prem=isPremiumAccount();playFreeMcVoice(t,0.95,null,prem);showToast(prem?"👑 Premium MC အသံကောင်း ထုတ်နေပြီ။":"Free MC အသံ ထုတ်နေပြီ။ 👑 အသံကောင်းက Premium အတွက်ပါ။","success");});
+        document.getElementById("btn-free-mc-voice")?.addEventListener("click",()=>{syncFormToState();const t=(document.getElementById("inp-mc-script").value||"").trim();if(!t){showToast("အရင် MC Script ရေးပါ။","warn");return;}currentInvite.audio.mcScript=t;const prem=isPremiumAccount();playFreeMcVoice(t,Number(document.getElementById("inp-mc-vol").value)/100,null,prem);showToast(prem?"👑 Premium MC အသံကောင်း ထုတ်နေပြီ။":"Free MC အသံ ထုတ်နေပြီ။ 👑 အသံကောင်းက Premium အတွက်ပါ။","success");});
         document.getElementById("btn-stop-mc-voice")?.addEventListener("click",stopFreeMcVoice);
         // Voice samples: fixed short line via each voice's real route.
         // Free users may hear Premium samples (upsell) — cached, short text
@@ -5689,9 +5756,11 @@ const ANIMATION_MODES = [
           btn.addEventListener("click", () => {
             const v = btn.dataset.voice;
             const premiumSample = PREMIUM_MC_VOICES.includes(v);
-            playFreeMcVoice(MC_SAMPLE_TEXT, 0.95, v, premiumSample, MC_SAMPLE_LABELS[v]);
+            if(!premiumSample || isPremiumAccount()){ const sel=document.getElementById("inp-mc-voice"); if(sel){sel.value=v; if(currentInvite&&currentInvite.audio)currentInvite.audio.mcVoice=v; renderVoiceHighlight();} }
+            playFreeMcVoice(MC_SAMPLE_TEXT, Number(document.getElementById("inp-mc-vol").value)/100, v, premiumSample, MC_SAMPLE_LABELS[v]);
           });
         });
+        document.getElementById("inp-mc-voice")?.addEventListener("change",(e)=>{ if(currentInvite&&currentInvite.audio) currentInvite.audio.mcVoice=e.target.value; renderVoiceHighlight(); });
         document.getElementById("btn-stop-mc-sample")?.addEventListener("click", () => { stopFreeMcVoice(); setMcStatus("အသံနမူနာ ရပ်ထားပါပြီ"); });
         document.getElementById("btn-gen-mc-script").addEventListener("click", generateGeminiMcScript);
         let mcRecorder=null, mcChunks=[];

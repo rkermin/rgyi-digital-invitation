@@ -1918,14 +1918,20 @@
         const name = document.getElementById("guest-brand-name");
         const cta = document.getElementById("guest-brand-cta");
         const link = document.getElementById("guest-brand-link");
+        // Bottom promo/ad card is ALWAYS visible (Free, Premium with logo,
+        // and Premium without logo). Only the floating badge / cover brand
+        // hide for Premium without a logo.
+        if (promoCard) promoCard.classList.remove("hidden");
         if (premium && !logo) {
           badge.classList.add("hidden");
-          if (promoCard) promoCard.classList.add("hidden");
           if (coverBrand) coverBrand.classList.add("hidden");
+          const pLogo0 = document.getElementById("guest-promo-logo");
+          if (pLogo0) { pLogo0.src = ""; pLogo0.classList.add("hidden"); }
+          const pCta0 = document.getElementById("guest-promo-cta");
+          if (pCta0) pCta0.classList.remove("hidden");
           return;
         }
         badge.classList.remove("hidden");
-        if (promoCard) promoCard.classList.remove("hidden");
         if (coverBrand) coverBrand.classList.toggle("hidden", premium);
         if (img) { img.src = logo || ""; img.classList.toggle("hidden", !logo); }
         if (mark) mark.classList.toggle("hidden", !!logo);

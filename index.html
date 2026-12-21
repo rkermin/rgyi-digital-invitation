@@ -3206,7 +3206,8 @@ const ANIMATION_MODES = [
             }
             throw lastErr;
           };
-          const pending=pChunks.map(c=>fetchChunk(c).then(b=>({ok:true,blob:b}),e=>({ok:false,err:e})));
+          let _active=0;const _queue=[];const _run=fn=>new Promise((res,rej)=>{const go=async()=>{_active++;try{res(await fn());}catch(e){rej(e);}finally{_active--;if(_queue.length)_queue.shift()();}};if(_active<2)go();else _queue.push(go);});
+          const pending=pChunks.map(c=>_run(()=>fetchChunk(c)).then(b=>({ok:true,blob:b}),e=>({ok:false,err:e})));
           let anyPremium=false, anyFree=false;
           for(let i=0;i<pChunks.length;i++){
             if(freeTtsStopped)return;

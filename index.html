@@ -2983,26 +2983,30 @@ const ANIMATION_MODES = [
       /* =========================================================
        * 11. GEMINI AI MC SCRIPT & VOICEOVER (CHARON / KORE)
        * ========================================================= */
+      const MM_ONES=["သုည","တစ်","နှစ်","သုံး","လေး","ငါး","ခြောက်","ခုနစ်","ရှစ်","ကိုး"];
+      function mmNumWords(n){n=Number(n);if(!isFinite(n))return "";if(n<10)return MM_ONES[n];if(n<20)return "ဆယ့်"+(n%10?MM_ONES[n%10]:"");if(n<100){const t=Math.floor(n/10),o=n%10;return MM_ONES[t]+"ဆယ်"+(o?(o===1?"့တစ်":"့"+MM_ONES[o]):"");}if(n<1000){const h=Math.floor(n/100),r=n%100;return MM_ONES[h]+"ရာ"+(r?(r<10?"့"+MM_ONES[r]:" "+mmNumWords(r)):"");}if(n<10000){const th=Math.floor(n/1000),r=n%1000;return MM_ONES[th]+"ထောင်"+(r?"့"+mmNumWords(r):"");}return String(n).split("").map(d=>MM_ONES[Number(d)]).join(" ");}
+      function mmSpokenDigits(text){return String(text||"").replace(/[0-9၀-၉]+/g,m=>{const mm="၀၁၂၃၄၅၆၇၈၉";const num=Number(m.replace(/[၀-၉]/g,d=>String(mm.indexOf(d))));return mmNumWords(num);});}
+      function mmSpokenTime(time){const t=String(time||"").trim();if(!t)return "";const mm="၀၁၂၃၄၅၆၇၈၉";const norm=t.replace(/[၀-၉]/g,d=>String(mm.indexOf(d)));const m=/(\d{1,2})[:.](\d{2})/.exec(norm);if(!m)return mmSpokenDigits(t).replace(/\b(AM|PM)\b/gi,"");let h=Number(m[1]),min=Number(m[2]);const pm=/pm/i.test(norm),am=/am/i.test(norm);if(pm&&h<12)h+=12;if(am&&h===12)h=0;const period=h<5?"ညသန်းခေါင်":h<11?"မနက်":h<13?"နေ့လယ်":h<17?"နေ့ခင်း":h<19?"ညနေ":"ည";const h12=h%12===0?12:h%12;return period+" "+mmNumWords(h12)+"နာရီ"+(min?" "+mmNumWords(min)+"မိနစ်":"");}
+      function mmSpokenDate(inv){const mmMonths=["ဇန်နဝါရီ","ဖေဖော်ဝါရီ","မတ်","ဧပြီ","မေ","ဇွန်","ဇူလိုင်","သြဂုတ်","စက်တင်ဘာ","အောက်တိုဘာ","နိုဝင်ဘာ","ဒီဇင်ဘာ"];const gd=/^(\d{4})-(\d{2})-(\d{2})$/.exec(inv.date||"");const greg=gd?(inv.myanmarDate?"":mmNumWords(Number(gd[1]))+" ခုနှစ်၊ ")+mmMonths[Number(gd[2])-1]+"လ "+mmNumWords(Number(gd[3]))+"ရက်နေ့":mmSpokenDigits(inv.date||"");const my=mmSpokenDigits(inv.myanmarDate||"");return [my,greg].filter(Boolean).join("၊ ");}
       function buildLocalFallbackMcScript(inv, genderOverride) {
         const gender = genderOverride || mcVoiceGender(inv.audio && inv.audio.mcVoice);
         const male = gender === "male";
         const self = male ? "ကျွန်တော်" : "ကျွန်မ";
         const polite = male ? "ခင်ဗျာ" : "ရှင့်";
-        const typeIntro = {
-          wedding: "မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံကြပါစေကြောင်း " + self + " နှုတ်ခွန်းဆက်သအပ်ပါတယ်�" + polite + "။ နှစ်ဖက်မိဘများ၏ သဘောတူညီချက်ဖြင့် " + (inv.wedding.groomName || "သတို့သား") + " နှင့် " + (inv.wedding.brideName || "သတို့သမီး") + " တို့၏ " + inv.title + " မဟာမင်္ဂလာအခမ်းအနားကြီးကို စည်ကားသိုက်မြိုက်စွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်�" + polite + "။",
-          donation: "မင်္ဂလာပါ" + polite + "။ သာဓု သာဓု သာဓု ခေါ်ဆိုနိုင်ကြပါစေ။ ဗုဒ္ဓသာသနာတော်အား ရည်စူး၍ " + (((inv.donation.donors||[]).filter(Boolean).join("၊ ")) ? (inv.donation.donors.filter(Boolean).join("၊ ") + " တို့၏ ") : "") + inv.title + " မြတ်ဒါနကုသိုလ်ပွဲကြီးကို ကြည်ညိုသဒ္ဒါပွားများစွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်�" + polite + "။ " + self + " အနေဖြင့် ကုသိုလ်ရှင်များနှင့်အတူ ဝမ်းမြောက်ကြည်နူးမိပါတယ်�" + polite + "။",
-          birthday: "ပျော်ရွှင်ဖွယ် မင်္ဂလာနေ့ရက်လေး ဖြစ်ပါစေ" + polite + "။ ချစ်လှစွာသော " + (inv.birthday.name || "မွေးနေ့ရှင်") + " ၏ " + inv.title + " အမှတ်တရပွဲလေးသို့ မိတ်ဆွေသင်္ဂဟများ ပျော်ရွှင်စွာ ပါဝင်ဆင်နွှဲနိုင်ရန် " + self + " ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။",
-          funeral: "လေးစားအပ်ပါသော ဆွေမျိုးမိတ်သင်္ဂဟများခင်ဗျာ။ ကွယ်လွန်သူ " + (inv.funeral.name || "") + " အား ရည်စူး၍ ကုသိုလ်ကောင်းမှု အမျှပေးဝေမည့် " + inv.title + " အခမ်းအနားသို့ ကြွရောက်တရားတော်နာယူပေးပါရန် ကျန်ရစ်သူမိသားစုမှ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။ " + self + " အနေဖြင့်လည်း ဝမ်းနည်းကြေကွဲစွာဖြင့် ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။"
+        const names = filledMcNames(inv).join(" နှင့် ");
+        const intro = {
+          wedding: "မင်္ဂလာပါ"+polite+"။ "+(names||"သတို့သားနှင့် သတို့သမီး")+"တို့၏ မင်္ဂလာအခမ်းအနားသို့ "+self+" ဖိတ်ကြားအပ်ပါတယ်"+polite+"။",
+          donation: "မင်္ဂလာပါ"+polite+"။ "+(names?names+"တို့၏ ":"")+"အလှူမင်္ဂလာပွဲသို့ "+self+" ဖိတ်ကြားအပ်ပါတယ်"+polite+"။",
+          birthday: "မင်္ဂလာပါ"+polite+"။ "+(names||"မွေးနေ့ရှင်")+"၏ မွေးနေ့ပွဲသို့ "+self+" ဖိတ်ကြားအပ်ပါတယ်"+polite+"။",
+          funeral: "လေးစားအပ်ပါသော မိတ်ဆွေများ"+polite+"။ ကွယ်လွန်သူ "+(names||"")+"အား ရည်စူး၍ ကုသိုလ်ပွဲသို့ ကြွရောက်ပေးပါရန် ဖိတ်ကြားအပ်ပါတယ်"+polite+"။"
         };
-        const mmMonths=["ဇန်နဝါရီ","ဖေဖော်ဝါရီ","မတ်","ဧပြီ","မေ","ဇွန်","ဇူလိုင်","သြဂုတ်","စက်တင်ဘာ","အောက်တိုဘာ","နိုဝင်ဘာ","ဒီဇင်ဘာ"];
-        const gd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inv.date || "");
-        const gregText = gd ? "(" + gd[1] + " ခုနှစ်၊ " + mmMonths[Number(gd[2])-1] + "လ " + Number(gd[3]) + " ရက်)" : (inv.date ? "(" + inv.date + ")" : "");
-        const dateText = [inv.myanmarDate, gregText].filter(Boolean).join(" ");
-        const placeText = [inv.venue, inv.venueAddress ? "(" + inv.venueAddress + ")" : ""].filter(Boolean).join(" ");
-        return (typeIntro[inv.eventType] || inv.message) +
-          "\nချစ်ခင်လေးစားရပါသော ဆွေမျိုးမိတ်သင်္ဂဟ အပေါင်းတို့ခင်ဗျာ — အခမ်းအနားကျင်းပမည့် နေ့ရက်မှာ " + dateText + " ဖြစ်ပြီး" + (inv.time ? "၊ အချိန် " + inv.time + " တွင်" : "") + (placeText ? " " + placeText + " ၌" : "") + " ကျင်းပပြုလုပ်မည် ဖြစ်ပါသည်" + polite + "။" +
-          "\nမိတ်ဆွေတို့၏ ကြွရောက်ချီးမြှင့်မှုသည် မိသားစုအတွက် အထူးဂုဏ်ယူဝမ်းမြောက်ဖွယ် ဖြစ်ပါသဖြင့် မပျက်မကွက် ကြွရောက်ပေးပါရန် " + self + " လှိုက်လှဲနွေးထွေးစွာ ဖိတ်ကြားအပ်ပါတယ်�" + polite + "။" +
-          "\nနောက်ဆုံးအနေဖြင့် အောက်ဘက်ရှိ RSVP Form ထဲတွင် တက်ရောက်မည့်လူဦးရေနှင့် မင်္ဂလာဆုမွန်ကောင်းစကားလေးများ ရေးသားပေးပို့ခဲ့ကြပါရန် မေတ္တာရပ်ခံ ဖိတ်ခေါ်အပ်ပါတယ်�" + polite + "။";
+        const when=[mmSpokenDate(inv),mmSpokenTime(inv.time)].filter(Boolean).join("၊ ");
+        const place=[inv.venue,inv.venueAddress].filter(Boolean).join("၊ ");
+        return (intro[inv.eventType]||intro.wedding)+
+          (when?" ကျင်းပမည့်အချိန်မှာ "+when+" ဖြစ်ပါတယ်"+polite+"။":"")+
+          (place?" နေရာမှာ "+place+" ဖြစ်ပါတယ်"+polite+"။":"")+
+          " မပျက်မကွက် ကြွရောက်ချီးမြှင့်ပေးပါရန် "+self+" မေတ္တာရပ်ခံအပ်ပါတယ်"+polite+"။"+
+          " အောက်ဘက်ရှိ ဖောင်ထဲတွင် တက်ရောက်မည့် လူဦးရေနှင့် ဆုမွန်ကောင်းစကား ရေးပေးခဲ့ကြပါရန် တောင်းပန်အပ်ပါတယ်"+polite+"။";
       }
 
       function filledMcNames(inv) {
@@ -3024,7 +3028,8 @@ const ANIMATION_MODES = [
         if (/\[[^\]]+\]|<[^>]+>|X{3,}|_{3,}|placeholder/i.test(script)) return false;
         for (const n of filledMcNames(inv)) if (!sc.includes(normForCheck(n))) return false;
         if (inv.venue && !sc.includes(normForCheck(inv.venue))) return false;
-        if (inv.myanmarDate && !sc.includes(normForCheck(inv.myanmarDate))) return false;
+        if (/[0-9]/.test(script)) return false;
+        if (/\b(AM|PM|RSVP|Form)\b/i.test(script)) return false;
         return true;
       }
       function scriptGenderMatches(script, gender) {
@@ -3064,7 +3069,7 @@ const ANIMATION_MODES = [
           let res;
           try {
             res = await fetch(INVITE_WORKER+"/invite-script",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({
-              names, date:([inv.myanmarDate, inv.date, inv.time].filter(Boolean).join(" ")).trim(),
+              names, date:([mmSpokenDate(inv), mmSpokenTime(inv.time)].filter(Boolean).join("၊ ")).trim(),
               venue:((inv.venue||"")+" "+(inv.venueAddress||"")).trim(), category:inv.eventType||"wedding", voice, gender})});
           } finally { clearTimeout(timer); }
           const data = await res.json().catch(()=>({}));
@@ -3143,6 +3148,7 @@ const ANIMATION_MODES = [
       const premiumMcCache = new Map();
       function setMcStatus(text){ const st=document.getElementById("mc-audio-status"); if(st) st.textContent=text; }
       function freeTtsChunks(text){const parts=[];let cur="";text.replace(/\s+/g," ").split(/(?<=[။.!?])\s*/).forEach(seg=>{if((cur+" "+seg).trim().length>180){if(cur)parts.push(cur.trim());cur=seg;}else cur=(cur+" "+seg).trim();});if(cur)parts.push(cur.trim());return parts.flatMap(p=>p.length<=200?[p]:p.match(/.{1,180}(\s|$)/g)||[p]);}
+      function premiumMcChunks(text){const segs=text.replace(/\s+/g," ").split(/(?<=[။.!?])\s*/).filter(Boolean);const out=[];let cur="";const limit=()=>out.length===0?120:180;for(const seg of segs){if(seg.length>180){if(cur){out.push(cur.trim());cur="";}let rest=seg;while(rest.length>180){let cut=rest.lastIndexOf(" ",180);if(cut<60)cut=180;out.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim();}cur=rest;}else if((cur+" "+seg).trim().length>limit()){if(cur)out.push(cur.trim());cur=seg;}else cur=(cur+" "+seg).trim();}if(cur)out.push(cur.trim());return out.length?out:[text];}
       function stopFreeMcVoice(){freeTtsStopped=true;if(AudioEngine.mcSource){try{AudioEngine.mcSource.onended=null;AudioEngine.mcSource.stop();}catch(e){}AudioEngine.mcSource=null;}if(freeTtsAudio){try{freeTtsAudio.pause();}catch(e){}freeTtsAudio=null;}if(window.speechSynthesis)speechSynthesis.cancel();AudioEngine.duckMusic(false);}
       function speakFallback(text,vol,male,label){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){AudioEngine.duckMusic(false);setMcStatus("MC အသံ ဖွင့်မရပါ");return;}const speak=()=>{if(freeTtsStopped)return;const u=new SpeechSynthesisUtterance(text);u.lang="my-MM";u.rate=0.92;u.pitch=male?0.75:1.05;u.volume=vol!=null?vol:0.95;const vs=speechSynthesis.getVoices().filter(x=>/my|burmese/i.test(x.lang+" "+x.name));const v=vs.find(x=>male?/male|thiha|aung/i.test(x.name):/female|nilar|thiri/i.test(x.name))||vs[0];if(v)u.voice=v;let started=false;u.onstart=()=>{started=true;AudioEngine.duckMusic(true);setMcStatus((label||"Free MC အသံ")+" ဖွင့်နေပြီ (ဖုန်း device အသံ)");};u.onend=()=>{AudioEngine.duckMusic(false);setMcStatus((label||"Free MC အသံ")+" ဖွင့်ပြီးပါပြီ (ဖုန်း device အသံ)");};u.onerror=()=>{AudioEngine.duckMusic(false);if(!started)setMcStatus("MC အသံ ဖွင့်မရပါ");};speechSynthesis.speak(u);};if(speechSynthesis.getVoices().length)speak();else{let done=false;const go=()=>{if(done)return;done=true;speak();};speechSynthesis.onvoiceschanged=go;setTimeout(go,800);}}
       const INVITE_WORKER="https://r-gyi-ai-worker.rgyi.workers.dev";
@@ -3176,35 +3182,65 @@ const ANIMATION_MODES = [
         if (premiumRoute && !PREMIUM_MC_VOICES.includes(v)) v=male?"aung":"thiri";
         const label=labelOverride||(premiumRoute?("👑 Premium MC အသံ ("+v+")"):("Free MC အသံ ("+(male?"အမျိုးသား":"အမျိုးသမီး")+")"));
         setMcStatus(label+" ထုတ်နေပြီ…");
-        if (premiumRoute) try{
-          const cacheKey=v+"|"+t;
-          let blob=premiumMcCache.get(cacheKey);
-          if(!blob){
-            const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),25000);
-            let res;
-            try{res=await fetch(INVITE_WORKER+"/invite-tts",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({text:t,voice:v})});}
-            finally{clearTimeout(timer);}
-            if(!res.ok)throw new Error("tts "+res.status);
-            blob=await res.blob();
-            if(premiumMcCache.size>6)premiumMcCache.clear();
-            premiumMcCache.set(cacheKey,blob);
-          }
-          if(freeTtsStopped)return;
-          try{ await playMcBlobWebAudio(blob, vol, 1, label); }
-          catch(e2){
+        if (premiumRoute) {
+          // Chunked Premium: first sentence ASAP, prefetch rest in parallel
+          // while playing. Per-chunk retry once, then that chunk only falls
+          // back to Free (never whole script silently).
+          const pChunks=premiumMcChunks(t);
+          const fetchChunk=async(chunk)=>{
+            const key=v+"|"+chunk;
+            if(premiumMcCache.has(key)) return premiumMcCache.get(key);
+            let lastErr;
+            for(let attempt=0;attempt<2;attempt++){
+              try{
+                const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+                let res;
+                try{res=await fetch(INVITE_WORKER+"/invite-tts",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({text:chunk,voice:v})});}
+                finally{clearTimeout(timer);}
+                if(!res.ok)throw new Error("tts "+res.status);
+                const blob=await res.blob();
+                if(premiumMcCache.size>40)premiumMcCache.clear();
+                premiumMcCache.set(key,blob);
+                return blob;
+              }catch(e){lastErr=e; if(freeTtsStopped)throw e;}
+            }
+            throw lastErr;
+          };
+          const pending=pChunks.map(c=>fetchChunk(c).then(b=>({ok:true,blob:b}),e=>({ok:false,err:e})));
+          let anyPremium=false, anyFree=false;
+          for(let i=0;i<pChunks.length;i++){
             if(freeTtsStopped)return;
-            const a=new Audio(URL.createObjectURL(blob));
-            freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
-            a.onplaying=()=>{AudioEngine.duckMusic(true);setMcStatus(label+" ဖွင့်နေပြီ");};
-            await new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);});
-            try{URL.revokeObjectURL(a.src);}catch(e){}
+            setMcStatus(label+" အပိုင်း "+(i+1)+"/"+pChunks.length+" ပြင်နေပြီ…");
+            const r=await pending[i];
+            if(freeTtsStopped)return;
+            if(r.ok){
+              anyPremium=true;
+              try{ await playMcBlobWebAudio(r.blob, vol, 1, label+" အပိုင်း "+(i+1)+"/"+pChunks.length); }
+              catch(e2){
+                if(freeTtsStopped)return;
+                const a=new Audio(URL.createObjectURL(r.blob));
+                freeTtsAudio=a;a.playsInline=true;a.volume=vol!=null?vol:0.95;
+                a.onplaying=()=>{AudioEngine.duckMusic(true);setMcStatus(label+" အပိုင်း "+(i+1)+"/"+pChunks.length+" ဖွင့်နေပြီ");};
+                await new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);});
+                try{URL.revokeObjectURL(a.src);}catch(e){}
+              }
+            }else{
+              anyFree=true;
+              setMcStatus("👑 Premium အပိုင်း "+(i+1)+" မရလို့ Free အသံနဲ့ ဖွင့်နေပြီ…");
+              showToast("Premium အပိုင်း "+(i+1)+" မရလို့ အဲဒီအပိုင်းပဲ Free အသံနဲ့ ဖွင့်ပေးထားပါတယ်။","warn");
+              for(const fc of freeTtsChunks(pChunks[i])){
+                if(freeTtsStopped)return;
+                try{
+                  const fr=await fetch(INVITE_WORKER+"/invite-tts-free?q="+encodeURIComponent(fc));
+                  if(!fr.ok)throw new Error("free "+fr.status);
+                  await playMcBlobWebAudio(await fr.blob(), vol, male?0.80:1, "Free MC အသံ အပိုင်း "+(i+1)+"/"+pChunks.length);
+                }catch(e3){ if(!freeTtsStopped) speakFallback(fc,vol,male,"Free MC အသံ"); }
+              }
+            }
           }
-          AudioEngine.duckMusic(false); setMcStatus(label+" ဖွင့်ပြီးပါပြီ");
+          AudioEngine.duckMusic(false);
+          setMcStatus(label+(anyFree?" ဖွင့်ပြီးပါပြီ (အချို့အပိုင်း Free)":" ဖွင့်ပြီးပါပြီ"));
           return;
-        }catch(e){
-          if(freeTtsStopped)return;
-          setMcStatus("👑 Premium အသံ မရလို့ Free MC အသံနဲ့ ဖွင့်နေပြီ…");
-          showToast("Premium MC အသံ မရလို့ Free အသံနဲ့ ဖွင့်ပေးထားပါတယ်။","warn");
         }
         if(freeTtsStopped)return;
         const chunks=freeTtsChunks(t);if(!chunks.length)return;

@@ -2776,16 +2776,43 @@ const ANIMATION_MODES = [
       function buildLocalFallbackMcScript(inv) {
         const typeIntro = {
           wedding: "မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံကြပါစေကြောင်း နှုတ်ခွန်းဆက်သအပ်ပါတယ်ရှင်။ နှစ်ဖက်မိဘများ၏ သဘောတူညီချက်ဖြင့် " + (inv.wedding.groomName || "သတို့သား") + " နှင့် " + (inv.wedding.brideName || "သတို့သမီး") + " တို့၏ " + inv.title + " မဟာမင်္ဂလာအခမ်းအနားကြီးကို စည်ကားသိုက်မြိုက်စွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။",
-          donation: "မင်္ဂလာပါရှင်။ သာဓု သာဓု သာဓု ခေါ်ဆိုနိုင်ကြပါစေ။ ဗုဒ္ဓသာသနာတော်အား ရည်စူး၍ " + inv.title + " မြတ်ဒါနကုသိုလ်ပွဲကြီးကို ကြည်ညိုသဒ္ဒါပွားများစွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။",
+          donation: "မင်္ဂလာပါရှင်။ သာဓု သာဓု သာဓု ခေါ်ဆိုနိုင်ကြပါစေ။ ဗုဒ္ဓသာသနာတော်အား ရည်စူး၍ " + (((inv.donation.donors||[]).filter(Boolean).join("၊ ")) ? (inv.donation.donors.filter(Boolean).join("၊ ") + " တို့၏ ") : "") + inv.title + " မြတ်ဒါနကုသိုလ်ပွဲကြီးကို ကြည်ညိုသဒ္ဒါပွားများစွာ ကျင်းပပြုလုပ်သွားမှာ ဖြစ်ပါတယ်။",
           birthday: "ပျော်ရွှင်ဖွယ် မင်္ဂလာနေ့ရက်လေး ဖြစ်ပါစေရှင်။ ချစ်လှစွာသော " + (inv.birthday.name || "မွေးနေ့ရှင်") + " ၏ " + inv.title + " အမှတ်တရပွဲလေးသို့ မိတ်ဆွေသင်္ဂဟများ ပျော်ရွှင်စွာ ပါဝင်ဆင်နွှဲနိုင်ရန် ဖိတ်ကြားအပ်ပါတယ်။",
           funeral: "လေးစားအပ်ပါသော ဆွေမျိုးမိတ်သင်္ဂဟများခင်ဗျာ။ ကွယ်လွန်သူ " + (inv.funeral.name || "") + " အား ရည်စူး၍ ကုသိုလ်ကောင်းမှု အမျှပေးဝေမည့် " + inv.title + " အခမ်းအနားသို့ ကြွရောက်တရားတော်နာယူပေးပါရန် ကျန်ရစ်သူမိသားစုမှ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်။"
         };
+        const mmMonths=["ဇန်နဝါရီ","ဖေဖော်ဝါရီ","မတ်","ဧပြီ","မေ","ဇွန်","ဇူလိုင်","သြဂုတ်","စက်တင်ဘာ","အောက်တိုဘာ","နိုဝင်ဘာ","ဒီဇင်ဘာ"];
+        const gd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inv.date || "");
+        const gregText = gd ? "(" + gd[1] + " ခုနှစ်၊ " + mmMonths[Number(gd[2])-1] + "လ " + Number(gd[3]) + " ရက်)" : (inv.date ? "(" + inv.date + ")" : "");
+        const dateText = [inv.myanmarDate, gregText].filter(Boolean).join(" ");
+        const placeText = [inv.venue, inv.venueAddress ? "(" + inv.venueAddress + ")" : ""].filter(Boolean).join(" ");
         return (typeIntro[inv.eventType] || inv.message) +
-          "\nချစ်ခင်လေးစားရပါသော ဆွေမျိုးမိတ်သင်္ဂဟ အပေါင်းတို့ခင်ဗျာ — အခမ်းအနားကျင်းပမည့် နေ့ရက်မှာ " + (inv.myanmarDate || inv.date) + " ဖြစ်ပြီး၊ အချိန် " + (inv.time || "") + " တွင် " + (inv.venue || "") + " (" + (inv.venueAddress || "") + ") ၌ ကျင်းပပြုလုပ်မည် ဖြစ်ပါသည်။" +
+          "\nချစ်ခင်လေးစားရပါသော ဆွေမျိုးမိတ်သင်္ဂဟ အပေါင်းတို့ခင်ဗျာ — အခမ်းအနားကျင်းပမည့် နေ့ရက်မှာ " + dateText + " ဖြစ်ပြီး" + (inv.time ? "၊ အချိန် " + inv.time + " တွင်" : "") + (placeText ? " " + placeText + " ၌" : "") + " ကျင်းပပြုလုပ်မည် ဖြစ်ပါသည်။" +
           "\nမိတ်ဆွေတို့၏ ကြွရောက်ချီးမြှင့်မှုသည် မိသားစုအတွက် အထူးဂုဏ်ယူဝမ်းမြောက်ဖွယ် ဖြစ်ပါသဖြင့် မပျက်မကွက် ကြွရောက်ပေးပါရန် လှိုက်လှဲနွေးထွေးစွာ ဖိတ်ကြားအပ်ပါသည်။" +
           "\nနောက်ဆုံးအနေဖြင့် အောက်ဘက်ရှိ RSVP Form ထဲတွင် တက်ရောက်မည့်လူဦးရေနှင့် မင်္ဂလာဆုမွန်ကောင်းစကားလေးများ ရေးသားပေးပို့ခဲ့ကြပါရန် မေတ္တာရပ်ခံ ဖိတ်ခေါ်အပ်ပါတယ်ရှင်။";
       }
 
+      function filledMcNames(inv) {
+        if (inv.eventType === "wedding") return [inv.wedding.groomName, inv.wedding.brideName].map(x => (x||"").trim()).filter(Boolean);
+        if (inv.eventType === "birthday") return [(inv.birthday.name||"").trim()].filter(Boolean);
+        if (inv.eventType === "funeral") return [(inv.funeral.name||"").trim()].filter(Boolean);
+        return (inv.donation.donors || []).map(x => (x||"").trim()).filter(Boolean);
+      }
+      function normForCheck(t) {
+        const mm = "၀၁၂၃၄၅၆၇၈၉";
+        return String(t || "").replace(/[၀-၉]/g, d => String(mm.indexOf(d))).replace(/\s+/g, " ").trim();
+      }
+      // AI script is accepted ONLY if it carries the exact filled values.
+      // Any missing/altered name, venue or date, or leftover placeholder,
+      // discards the AI text in favour of the exact local template.
+      function scriptMatchesFilled(inv, script) {
+        const sc = normForCheck(script);
+        if (!sc || sc.length < 80) return false;
+        if (/\[[^\]]+\]|<[^>]+>|X{3,}|_{3,}|placeholder/i.test(script)) return false;
+        for (const n of filledMcNames(inv)) if (!sc.includes(normForCheck(n))) return false;
+        if (inv.venue && !sc.includes(normForCheck(inv.venue))) return false;
+        if (inv.myanmarDate && !sc.includes(normForCheck(inv.myanmarDate))) return false;
+        return true;
+      }
       async function generateGeminiMcScript() {
         syncFormToState();
         if (!isPremiumAccount()) {
@@ -2810,16 +2837,17 @@ const ANIMATION_MODES = [
           let res;
           try {
             res = await fetch(INVITE_WORKER+"/invite-script",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({
-              names, date:((inv.myanmarDate||inv.date||"")+" "+(inv.time||"")).trim(),
+              names, date:([inv.myanmarDate, inv.date, inv.time].filter(Boolean).join(" ")).trim(),
               venue:((inv.venue||"")+" "+(inv.venueAddress||"")).trim(), category:inv.eventType||"wedding"})});
           } finally { clearTimeout(timer); }
           const data = await res.json().catch(()=>({}));
           if(!res.ok||!data.script) throw new Error("script "+res.status);
+          if (!scriptMatchesFilled(inv, data.script)) throw new Error("script_mismatch");
           inv.audio.mcScript = data.script;
-          showToast("AI MC Script ရေးသားပြီးပါပြီ။","success");
+          showToast("AI MC Script ရေးသားပြီးပါပြီ။ ဖြည့်ထားတဲ့ အချက်အလက်နဲ့ တိုက်စစ်ပြီးပါပြီ။","success");
         } catch(e) {
           inv.audio.mcScript = buildLocalFallbackMcScript(inv);
-          showToast(e && e.name === "AbortError" ? "AI ကြာနေလို့ Built-in MC Script ကို ချက်ချင်း ဖြည့်ပေးလိုက်ပါပြီ။" : "Built-in မြန်မာ MC Script ကို ဖြည့်ပေးလိုက်ပါပြီ။","info");
+          showToast(e && e.message === "script_mismatch" ? "AI Script က ဖြည့်ထားတာနဲ့ မကိုက်လို့ အတိအကျ Built-in Script ဖြည့်ပေးလိုက်ပါပြီ။" : e && e.name === "AbortError" ? "AI ကြာနေလို့ Built-in MC Script ကို ချက်ချင်း ဖြည့်ပေးလိုက်ပါပြီ။" : "Built-in မြန်မာ MC Script ကို ဖြည့်ပေးလိုက်ပါပြီ။","info");
         } finally {
           document.getElementById("inp-mc-script").value = inv.audio.mcScript;
           btn.disabled=false;

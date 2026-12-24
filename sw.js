@@ -1,4 +1,5 @@
-const CACHE_NAME = 'rgyi-invite-pwa-v31';
+const CACHE_NAME = 'rgyi-invite-pwa-v32';
+const SONG_CACHE_NAME = 'rgyi-invite-songs-v1'; // app-level offline songs; never delete on SW update
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,7 +20,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== SONG_CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

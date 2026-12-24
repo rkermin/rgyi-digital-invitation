@@ -966,6 +966,12 @@
                 </button>
               </div>
               <div id="song-preview-status" class="text-[11px] text-slate-400">သီချင်းရွေးပြီး နားထောင်မည် နှိပ်လျှင် ရွေးနေစဉ်မှာပဲ နားထောင်နိုင်ပါသည်။</div>
+              <div class="flex items-center gap-2 pt-1">
+                <button id="btn-cache-all-songs" type="button" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> <span>သီချင်းအားလုံး offline သိမ်းမည်</span>
+                </button>
+                <div id="song-cache-all-status" class="text-[11px] text-slate-400">Internet ကောင်းချိန် တစ်ခါနှိပ်ထားရင် နောက်ပိုင်း offline ဖွင့်နိုင်မည် (၁၃ ပုဒ်၊ 5.2MB)။</div>
+              </div>
             </div>
 
             <div id="music-box-upload" class="hidden space-y-2">
@@ -2627,6 +2633,82 @@ const ANIMATION_MODES = [
 
       const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
+      /* =========================================================
+       * Built-in song low-bitrate + offline cache (slow internet)
+       * Saved track values stay "music/*.mp3"; playback uses the
+       * 64 kbps "music-low/*.mp3" twin first, original on error.
+       * App-level Cache Storage only — the service worker still
+       * never intercepts audio/range requests (that broke phone
+       * playback before). Cache hit plays from a blob URL.
+       * ========================================================= */
+      const SONG_CACHE_NAME = "rgyi-invite-songs-v1";
+      const songCacheInflight = {};
+      const songBlobUrls = {};
+
+      function origTrackPath(track) {
+        if (!track) return "";
+        if (track === "file_wedding.mp3") return "music/wedding-0.mp3";
+        if (track.startsWith("music-low/")) return "music/" + track.slice(10);
+        return track.startsWith("music/") ? track : "";
+      }
+      function lowTrackPath(track) {
+        const orig = origTrackPath(track);
+        return orig ? "music-low/" + orig.slice(6) : "";
+      }
+      function songCacheKey(track) {
+        return new URL("./" + lowTrackPath(track), window.location.href).href;
+      }
+      async function cachedSongBlobUrl(track) {
+        const low = lowTrackPath(track);
+        if (!low) return null;
+        if (songBlobUrls[low]) return songBlobUrls[low];
+        if (!("caches" in window)) return null;
+        try {
+          const cache = await caches.open(SONG_CACHE_NAME);
+          const hit = await cache.match(songCacheKey(track));
+          if (!hit) return null;
+          const blob = await hit.blob();
+          if (!blob || !blob.size) return null;
+          songBlobUrls[low] = URL.createObjectURL(blob);
+          return songBlobUrls[low];
+        } catch (e) { return null; }
+      }
+      function cacheSong(track) {
+        const low = lowTrackPath(track);
+        if (!low || !("caches" in window)) return Promise.resolve(false);
+        if (songCacheInflight[low]) return songCacheInflight[low];
+        songCacheInflight[low] = (async () => {
+          try {
+            const existing = await cachedSongBlobUrl(track);
+            if (existing) return true;
+            // force-cache: reuse the browser HTTP cache when the song
+            // was just streamed, instead of downloading it twice.
+            const res = await fetch("./" + low, { cache: "force-cache" });
+            if (!res || !res.ok) return false;
+            const cache = await caches.open(SONG_CACHE_NAME);
+            await cache.put(songCacheKey(track), res);
+            return true;
+          } catch (e) { return false; }
+          finally { delete songCacheInflight[low]; }
+        })();
+        return songCacheInflight[low];
+      }
+      // Background preload/cache of the selected song; never blocks UI.
+      // onStatus(state): "cached" | "downloading" | "saved" | "failed"
+      function preloadSong(track, onStatus) {
+        if (!lowTrackPath(track)) return;
+        cachedSongBlobUrl(track).then((hit) => {
+          if (hit) { if (onStatus) onStatus("cached"); return; }
+          if (onStatus) onStatus("downloading");
+          cacheSong(track).then((ok) => { if (onStatus) onStatus(ok ? "saved" : "failed"); });
+        });
+      }
+      // Playback source: cached blob if present, else stream low file.
+      async function resolveSongSrc(track) {
+        const hit = await cachedSongBlobUrl(track);
+        return { src: hit || ("./" + lowTrackPath(track)), fromCache: !!hit };
+      }
+
       const AudioEngine = {
         ctx: null,
         synthTimer: null,
@@ -2636,6 +2718,7 @@ const ANIMATION_MODES = [
         bgAudioEl: null,
         mcAudioEl: null,
         bgBlobUrl: null,
+        bgToken: 0,
         mcBlobUrl: null,
         lastAudioCfg: null,
         isMuted: false,
@@ -2774,11 +2857,33 @@ const ANIMATION_MODES = [
                 this.bgAudioEl = new Audio();
                 this.bgAudioEl.playsInline = true;
               }
-              this.bgAudioEl.src = "./" + fileTrack;
-              this.bgAudioEl.loop = true;
-              this.bgAudioEl.muted = false;
-              this.bgAudioEl.volume = mVol * (this.ducked ? 0.22 : 1);
-              this.playEl(this.bgAudioEl);
+              const el = this.bgAudioEl;
+              const token = ++this.bgToken;
+              el.loop = true;
+              el.muted = false;
+              el.preload = "auto";
+              el.volume = mVol * (this.ducked ? 0.22 : 1);
+              // Low-bitrate twin first (cached blob when present so it
+              // plays instantly/offline); original file only on error.
+              resolveSongSrc(fileTrack).then(({ src, fromCache }) => {
+                if (token !== this.bgToken || !this.isPlaying) return;
+                let fellBack = false;
+                el.onerror = () => {
+                  if (fellBack || token !== this.bgToken) return;
+                  fellBack = true;
+                  el.src = "./" + origTrackPath(fileTrack);
+                  this.playEl(el);
+                };
+                el.src = src;
+                this.playEl(el);
+                if (!fromCache) {
+                  // Populate the offline cache once streaming has
+                  // buffered, reusing HTTP cache (no double download).
+                  el.addEventListener("canplaythrough", () => {
+                    if (token === this.bgToken) cacheSong(fileTrack);
+                  }, { once: true });
+                }
+              });
             } else if (builtinTrack.startsWith("yt_")) {
               let f = document.getElementById("yt-player");
               if (!f) { f = document.createElement("iframe"); f.id = "yt-player"; f.style.display = "none"; document.body.appendChild(f); }
@@ -2870,6 +2975,7 @@ const ANIMATION_MODES = [
 
         stop(keepElements) {
           this.isPlaying = false;
+          this.bgToken++;
           this.stopSynth();
           stopFreeMcVoice();
           this.ducked = false;
@@ -3736,6 +3842,7 @@ const ANIMATION_MODES = [
       let currentSongCategory = "wedding";
       let songPreviewAudio = null;
       let songPreviewPlaying = false;
+      let songPreviewToken = 0;
 
       function categoryForTrack(track) {
         if (!track || track === "none") return currentSongCategory;
@@ -3785,11 +3892,53 @@ const ANIMATION_MODES = [
       }
 
       function stopSongPreview() {
+        songPreviewToken++;
         if (songPreviewAudio) {
           try { songPreviewAudio.pause(); songPreviewAudio.currentTime = 0; } catch (e) {}
         }
         AudioEngine.stopSynth();
         setSongPreviewBtn(false);
+      }
+
+      function allBuiltinFileTracks() {
+        const tracks = [];
+        Object.values(BUILTIN_SONGS).forEach(list => list.forEach(s => {
+          if (s.value.startsWith("music/")) tracks.push(s.value);
+        }));
+        return tracks;
+      }
+
+      async function refreshSongCacheAllStatus() {
+        const st = document.getElementById("song-cache-all-status");
+        if (!st || !("caches" in window)) return;
+        const tracks = allBuiltinFileTracks();
+        let done = 0;
+        for (const t of tracks) { if (await cachedSongBlobUrl(t)) done++; }
+        st.textContent = done >= tracks.length
+          ? "သီချင်း " + tracks.length + " ပုဒ်လုံး offline သိမ်းပြီးပြီ — internet မရှိလည်း ဖွင့်နိုင်မည်။"
+          : "offline သိမ်းပြီး " + done + "/" + tracks.length + " ပုဒ် — Internet ကောင်းချိန် တစ်ခါနှိပ်ထားရင် အားလုံး offline ဖွင့်နိုင်မည် (5.2MB)။";
+      }
+
+      let cachingAllSongs = false;
+      async function cacheAllSongs() {
+        if (cachingAllSongs) return;
+        const btn = document.getElementById("btn-cache-all-songs");
+        const st = document.getElementById("song-cache-all-status");
+        const tracks = allBuiltinFileTracks();
+        cachingAllSongs = true;
+        if (btn) btn.disabled = true;
+        let done = 0, failed = 0;
+        // Sequential on purpose: parallel downloads choke slow internet.
+        for (const t of tracks) {
+          if (st) st.textContent = "သီချင်း download လုပ်နေသည်… " + done + "/" + tracks.length + " ပုဒ် သိမ်းပြီး";
+          const ok = await cacheSong(t);
+          if (ok) done++; else failed++;
+        }
+        cachingAllSongs = false;
+        if (btn) btn.disabled = false;
+        if (st) st.textContent = failed
+          ? "offline သိမ်းပြီး " + done + "/" + tracks.length + " ပုဒ် — " + failed + " ပုဒ် မရသေးပါ၊ internet ကောင်းချိန် ပြန်နှိပ်ပါ။"
+          : "သီချင်း " + tracks.length + " ပုဒ်လုံး offline သိမ်းပြီးပြီ — internet မရှိလည်း ဖွင့်နိုင်မည်။";
       }
 
       function playSongPreview() {
@@ -3807,29 +3956,57 @@ const ANIMATION_MODES = [
             songPreviewAudio = new Audio();
             songPreviewAudio.playsInline = true;
             songPreviewAudio.addEventListener("ended", () => setSongPreviewBtn(false));
-            songPreviewAudio.addEventListener("error", () => {
-              setSongPreviewBtn(false);
-              const st = document.getElementById("song-preview-status");
-              if (st) st.textContent = "သီချင်း load လုပ်၍ မရပါ။ Internet စစ်ပြီး ပြန်စမ်းပါ။";
-            });
           }
-          songPreviewAudio.src = "./" + track;
+          const token = ++songPreviewToken;
           songPreviewAudio.loop = false;
           songPreviewAudio.muted = false;
           songPreviewAudio.preload = "auto";
           let pv = Math.max(0, Math.min(1, Number(document.getElementById("inp-music-vol").value) / 100));
           if (!pv) { pv = 0.45; const sl=document.getElementById("inp-music-vol"); if(sl){sl.value=45; const lb=document.getElementById("val-music-vol"); if(lb) lb.textContent="45%";} }
           songPreviewAudio.volume = pv;
-          try { songPreviewAudio.load(); } catch (e) {}
-          if (status) status.textContent = "ဖွင့်နေသည် — " + label;
           setSongPreviewBtn(true);
-          songPreviewAudio.play().catch(() => {
-            songPreviewAudio.addEventListener("canplay", () => {
-              songPreviewAudio.play().catch(() => {
-                setSongPreviewBtn(false);
-                if (status) status.textContent = "သီချင်း ဖွင့်၍ မရပါ။ ပြန်နှိပ်စမ်းပါ။";
-              });
-            }, { once: true });
+          if (status) status.textContent = "သီချင်း download လုပ်နေသည်… — " + label;
+          // Cached blob plays instantly/offline; otherwise stream the
+          // 64 kbps low file progressively (never wait for full file),
+          // fall back to the original only if the low file errors.
+          resolveSongSrc(track).then(({ src, fromCache }) => {
+            if (token !== songPreviewToken) return;
+            let fellBack = false;
+            songPreviewAudio.onerror = () => {
+              if (token !== songPreviewToken) return;
+              if (!fellBack) {
+                fellBack = true;
+                songPreviewAudio.src = "./" + origTrackPath(track);
+                songPreviewAudio.play().catch(() => {});
+                return;
+              }
+              setSongPreviewBtn(false);
+              if (status) status.textContent = "သီချင်း load လုပ်၍ မရပါ။ Internet စစ်ပြီး ပြန်စမ်းပါ။";
+            };
+            songPreviewAudio.src = src;
+            try { songPreviewAudio.load(); } catch (e) {}
+            if (status) status.textContent = fromCache
+              ? "offline သိမ်းပြီးပြီ — ဖွင့်နေသည် " + label
+              : "သီချင်း download လုပ်နေသည်… — " + label;
+            songPreviewAudio.play().catch(() => {
+              songPreviewAudio.addEventListener("canplay", () => {
+                if (token !== songPreviewToken) return;
+                songPreviewAudio.play().catch(() => {
+                  setSongPreviewBtn(false);
+                  if (status) status.textContent = "သီချင်း ဖွင့်၍ မရပါ။ ပြန်နှိပ်စမ်းပါ။";
+                });
+              }, { once: true });
+            });
+            if (!fromCache) {
+              songPreviewAudio.addEventListener("canplaythrough", () => {
+                cacheSong(track).then((ok) => {
+                  if (ok && token === songPreviewToken && status) {
+                    status.textContent = "offline သိမ်းပြီးပြီ — ဖွင့်နေသည် " + label;
+                  }
+                  refreshSongCacheAllStatus();
+                });
+              }, { once: true });
+            }
           });
         } else {
           AudioEngine.setVolumes(Number(document.getElementById("inp-music-vol").value) / 100, null);
@@ -4959,6 +5136,12 @@ const ANIMATION_MODES = [
         activeGuestInvite = inv;
         isPreviewMode = !!previewFlag;
         warmGuestMc(inv);
+        // Preload/cache the low song behind the cover so opening plays
+        // instantly even on slow internet; never blocks the cover.
+        if (inv.audio && inv.audio.mode === "builtin" && inv.audio.builtinTrack) {
+          const _track = inv.audio.builtinTrack;
+          setTimeout(() => preloadSong(_track), 600);
+        }
         if(inv.audio&&inv.audio.mcAudioDataUrl){try{const _pre=new Audio();_pre.preload="auto";_pre.src=dataUrlToBlobUrl(inv.audio.mcAudioDataUrl);}catch(e){}}
         AudioEngine.stop();
         stopAutoScroll();
@@ -5771,12 +5954,26 @@ const ANIMATION_MODES = [
           btn.addEventListener("click", () => {
             const wasPlaying = songPreviewPlaying;
             renderBuiltinSongOptions(btn.getAttribute("data-song-category"));
-            if (wasPlaying) playSongPreview(); else stopSongPreview();
+            if (wasPlaying) playSongPreview(); else { stopSongPreview(); preloadSelectedSong(); }
           });
         });
+        function preloadSelectedSong() {
+          const sel = document.getElementById("inp-builtin-track");
+          const status = document.getElementById("song-preview-status");
+          const track = sel ? sel.value : "";
+          if (!track || !track.startsWith("music/")) return;
+          preloadSong(track, (state) => {
+            if (!status || songPreviewPlaying) return;
+            if (document.getElementById("inp-builtin-track").value !== track) return;
+            if (state === "downloading") status.textContent = "သီချင်း download လုပ်နေသည်… ပြီးရင် offline ဖွင့်နိုင်မည်။";
+            else if (state === "cached" || state === "saved") { status.textContent = "offline သိမ်းပြီးပြီ — နားထောင်မည် နှိပ်ရင် တန်းထွက်မည်။"; refreshSongCacheAllStatus(); }
+          });
+        }
         document.getElementById("inp-builtin-track").addEventListener("change", () => {
-          if (songPreviewPlaying) playSongPreview();
+          if (songPreviewPlaying) playSongPreview(); else preloadSelectedSong();
         });
+        document.getElementById("btn-cache-all-songs").addEventListener("click", cacheAllSongs);
+        refreshSongCacheAllStatus();
         document.getElementById("btn-preview-song").addEventListener("click", () => {
           if (songPreviewPlaying) {
             stopSongPreview();

@@ -92,6 +92,90 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+
+    /* Critical layout fallback: the Design picker must stay visible and
+       usable on slow internet even if the Tailwind CDN never loads.
+       Values mirror the Tailwind classes already on these elements. */
+    .hidden { display: none !important; }
+    .studio-panel > * + * { margin-top: 1.25rem; }
+    #studio-panel-designs .relative { position: relative; }
+    #studio-panel-designs .absolute { position: absolute; }
+    #studio-panel-designs .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    #studio-panel-designs .overflow-hidden { overflow: hidden; }
+    #studio-panel-designs .flex { display: flex; }
+    #studio-panel-designs .flex-wrap { flex-wrap: wrap; }
+    #studio-panel-designs .items-center { align-items: center; }
+    #studio-panel-designs .justify-center { justify-content: center; }
+    #studio-panel-designs .justify-between { justify-content: space-between; }
+    #studio-panel-designs .text-center { text-align: center; }
+    #studio-panel-designs .pointer-events-none { pointer-events: none; }
+    #design-live-preview {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(252, 211, 77, 0.6);
+      border-radius: 1.5rem;
+      aspect-ratio: 16 / 10;
+      min-height: 180px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      #design-live-preview { aspect-ratio: 16 / 7; }
+    }
+    #design-style-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin-bottom: 1rem;
+    }
+    #design-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      max-height: 560px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+    @media (min-width: 640px) {
+      #design-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      #design-cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      #design-cards-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    #design-cards-grid > button {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 3 / 3.6;
+      min-height: 150px;
+      border-radius: 1rem;
+      padding: 0.75rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+    #animation-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+    @media (min-width: 640px) {
+      #animation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      #animation-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
 
     /* 3D Opening Animations */
@@ -3556,8 +3640,8 @@ const ANIMATION_MODES = [
         });
 
         if (tabName === "designs") {
-          renderAnimationsGrid();
-          renderDesignsCatalog();
+          try { renderAnimationsGrid(); } catch (e) {}
+          try { renderDesignsCatalog(); } catch (e) {}
         } else if (tabName === "orders") {
           renderOrdersDashboard();
         } else if (tabName === "master" && isMasterUser()) {

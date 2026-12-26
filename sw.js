@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rgyi-invite-pwa-v33';
+const CACHE_NAME = 'rgyi-invite-pwa-v34';
 const SONG_CACHE_NAME = 'rgyi-invite-songs-v1'; // app-level offline songs; never delete on SW update
 const APP_SHELL = [
   './',
